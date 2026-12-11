@@ -12,7 +12,7 @@ npm run build      # vérification des types + build dans dist/
 npm run preview    # sert le build
 ```
 
-Pages : `/` (accueil, liste des cas à tester), `/dossiers` (liste), `/dossiers/:num/synthese|informations|accompagnement|procedure`.
+Pages : `/` (accueil, liste des cas à tester), `/dossiers/impayes` et `/dossiers/autres-motifs` (listes), `/dossiers/:num/synthese|informations|accompagnement|procedure`.
 
 **Un dossier par cas** : chaque cas à tester est un vrai dossier de la liste (son libellé s'affiche sous le numéro et sur l'accueil). Exemple : `/dossiers/2025-034-0983114/synthese` (procédure avancée).
 
@@ -46,7 +46,7 @@ src/
 - **Pas de liens vers une section** : un lien ouvre un onglet, pas un endroit précis de l'onglet. Les ancres se battaient avec l'animation de glissement des onglets DSFR. Si les onglets sont sortis de l'écran (lien en bas de la Synthèse), la page remonte au début des onglets.
 - **Onglet Accompagnement** (ajouté après le brief) : il regroupe ce qui concerne le suivi social, pour accueillir les futures fonctionnalités des travailleurs sociaux. Il contient, dans l'ordre : l'organisme d'accompagnement sociojuridique (on désigne la structure, pas une personne), puis les Commissions (déplacées depuis Informations : date, instance, statut). Informations garde « Acteurs et contacts » : commissaire de justice et autres contacts (avocat, curateur, proche…), avec « Ajouter un contact ».
 - **Navigation DSaaSFR** : barre latérale (Accueil, Dossiers et procédures, Commissions, Administration) au lieu de l'en-tête DSFR horizontal. Commissions et Administration sont hors périmètre du prototype.
-- **Liste des dossiers** : recherche (numéro, nom, commune, bailleur), filtres groupés DSaaSFR (Étape, Situation, Référent ; on coche puis « Afficher n dossiers »), filtres appliqués en étiquettes retirables, tableau, aperçu du dossier (bouton œil) avec dossier précédent / suivant dans la liste filtrée et « Ouvrir le dossier ». L'aperçu est dans l'URL (`?apercu=…`).
+- **Listes de dossiers** : une page par motif dans la barre latérale (« Impayés de loyer », « Autres motifs ») au lieu d'une colonne Motif. Tableau de données de Vue DSFR (`DsfrDataTable`) : **une ligne par dossier** (titulaire du bail en « NOM Prénom », « + n titulaires » s'il y en a plusieurs, nombre d'occupants), adresse / code postal / commune séparés (adresse coupée avec « … », texte entier conservé), bailleur social ou privé, stade (libellés courts : CDP, CQL…), montant de la dette (dernière information), ancienneté de la dette, référent(s), organisme d'accompagnement, date de modification. Tri sur les colonnes chiffrées et les dates, n° de dossier fixe à gauche, pagination (20 par page). La recherche porte sur **tous les occupants**, pas seulement le titulaire affiché. Recherche, filtres groupés DSaaSFR (Étape, Situation, Référent), étiquettes des filtres, aperçu du dossier (bouton œil) avec précédent / suivant. Limite connue : `DsfrDataTable` rend chaque cellule focusable (une tabulation par cellule), à signaler à Vue DSFR.
 - **Profil dans l'URL** (`?profil=…`), changé depuis le menu utilisateur ; les liens le gardent.
 - **Lecture seule** : les boutons d'action sont retirés du DOM, pas désactivés.
 - **Pas de graphique** : le graphique de l'évolution de la dette a été retiré (peu d'apport pour beaucoup de place). Le détail est dans le tableau de la dette, dans Informations.

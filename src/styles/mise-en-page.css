@@ -249,3 +249,12 @@
 .alexi-sans-coupure {
   white-space: nowrap;
 }
+
+/* Adresse coupée avec « … » dans la liste (le texte complet reste dans la page et au survol) */
+.alexi-tronque {
+  display: block;
+  max-width: 22ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

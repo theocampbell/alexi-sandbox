@@ -10,6 +10,22 @@ export const ETAPES = [
   'Exécution',
 ] as const
 
+/** Libellés courts des étapes, comme dans la barre d'étapes de l'application (colonne « Stade ») */
+export const ETAPES_COURTES = [
+  'Prévention',
+  'Signalement CAF',
+  'CDP',
+  'Assignation',
+  'Décision judiciaire',
+  'CQL',
+  'Réquisition CFP',
+  'Décision CFP',
+  'Exécution CFP',
+] as const
+
+/** Motif de procédure : les impayés de loyer ont leur propre page de liste */
+export const MOTIF_IMPAYE = 'Impayé de loyer'
+
 export type ProfilId = 'gestionnaire' | 'admin' | 'lecture'
 
 export interface Occupant {

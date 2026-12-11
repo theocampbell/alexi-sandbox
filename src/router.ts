@@ -28,7 +28,10 @@ const router = createRouter({
   routes: [
     // Fil d'Ariane (DsaasfrBreadcrumbBar) : libellés tirés de meta.title / meta.breadcrumb
     { path: '/', name: 'accueil', component: AccueilPage, meta: { title: 'Accueil' } },
-    { path: '/dossiers', name: 'dossiers', component: ListePage, meta: { title: 'Dossiers et procédures' } },
+    // Une page de liste par motif ; /dossiers mène aux impayés (les chemins fixes passent avant /dossiers/:num)
+    { path: '/dossiers', redirect: (to) => ({ path: '/dossiers/impayes', query: to.query }) },
+    { path: '/dossiers/impayes', name: 'impayes', component: ListePage, meta: { title: 'Impayés de loyer', perimetre: 'impayes' } },
+    { path: '/dossiers/autres-motifs', name: 'autres', component: ListePage, meta: { title: 'Autres motifs', perimetre: 'autres' } },
     {
       path: '/dossiers/:num',
       component: DossierPage,

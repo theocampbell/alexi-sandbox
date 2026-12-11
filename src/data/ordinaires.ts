@@ -28,7 +28,17 @@ const date = (i: number, decalage = 0) => {
 const euros = (n: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n)
 
 /** Un ménage ordinaire, n° i. `avecCaf` force la présence (ou l'absence) d'un signalement CAF. */
-export function dossierOrdinaire(i: number, avecCaf?: boolean): Dossier {
+const AUTRES_MOTIFS = ['Congé pour vendre', 'Congé pour reprise', 'Troubles de voisinage', 'Occupation sans droit ni titre']
+const ORGANISMES = [
+  { nom: 'CCAS de Béziers', type: 'Centre communal d’action sociale', contact: '04 67 22 33 44 · accompagnement@ccas.exemple.fr', depuis: '3 mars 2026' },
+  { nom: 'Association Logement Solidaire 34', type: 'Association agréée', contact: '04 67 88 99 00 · contact@logement-solidaire.exemple.org', depuis: '12 mai 2026' },
+]
+
+/**
+ * Un ménage ordinaire, n° i. `avecCaf` force la présence (ou l'absence) d'un signalement CAF.
+ * `motif` : autre motif que l'impayé de loyer (pas de signalement CAF, procédure à partir de l'assignation).
+ */
+export function dossierOrdinaire(i: number, avecCaf?: boolean, motif?: string): Dossier {
   const [cp, ville] = pick(COMMUNES, i, 1)
   const nom = pick(NOMS, i, 2)
   const femme = i % 2 === 0
@@ -52,10 +62,10 @@ export function dossierOrdinaire(i: number, avecCaf?: boolean): Dossier {
   }))
 
   const loyer = 420 + ((i * 53) % 480)
-  const etape = i % 9
+  const etape = motif ? 3 + (i % 6) : i % 9
   const montant = Math.round(loyer * (1.5 + (i % 7)) / 10) * 10
   const partLoyer = Math.round(montant * 0.88)
-  const caf = avecCaf ?? i % 3 !== 2
+  const caf = motif ? false : (avecCaf ?? i % 3 !== 2)
   const depuis = date(i, 2)
 
   const donneesCaf: Caf | null = caf
@@ -96,7 +106,7 @@ export function dossierOrdinaire(i: number, avecCaf?: boolean): Dossier {
         },
       ],
     },
-    procedures: [{ motif: 'Impayé de loyer', etape, depuis, close: false, prochaine: null }],
+    procedures: [{ motif: motif ?? 'Impayé de loyer', etape, depuis, close: false, prochaine: null }],
     bailleur:
       i % 3 === 0
         ? {
@@ -126,7 +136,7 @@ export function dossierOrdinaire(i: number, avecCaf?: boolean): Dossier {
         ? { commissaire: { nom: 'Me Julien MERCIER', telephone: '04 67 11 22 33', email: 'etude@mercier-cj.exemple.fr' }, responsable: null }
         : null,
     contacts: [],
-    organismeAccompagnement: null,
+    organismeAccompagnement: i % 5 === 1 ? pick(ORGANISMES, i, 11) : null,
     commissions:
       etape >= 3 && i % 2 === 1
         ? [{ date: `${(i % 20) + 2} janvier 2027`, heure: '09h30 (Paris)', instance: 'CCAPEX Centrale - Hérault', statut: 'À venir' }]
@@ -134,5 +144,8 @@ export function dossierOrdinaire(i: number, avecCaf?: boolean): Dossier {
   }
 }
 
-/** Les dossiers ordinaires de la liste */
-export const ORDINAIRES: Dossier[] = Array.from({ length: 22 }, (_, i) => dossierOrdinaire(i))
+/** Les dossiers ordinaires de la liste : impayés de loyer, puis autres motifs */
+export const ORDINAIRES: Dossier[] = [
+  ...Array.from({ length: 22 }, (_, i) => dossierOrdinaire(i)),
+  ...Array.from({ length: 8 }, (_, k) => dossierOrdinaire(200 + k, false, AUTRES_MOTIFS[k % AUTRES_MOTIFS.length])),
+]

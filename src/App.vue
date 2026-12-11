@@ -8,22 +8,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { usePreviewQuery, type DsaasfrSidebarItem, type DsaasfrUserMenuItem } from '@dsaasfr/vue'
 import { OPTIONS_PROFIL, trouverDossier, type ProfilId } from './data'
 import { usePrototype } from './composables/usePrototype'
-import { communeDe, dossiersFiltres, GROUPES, occupantPrincipal, recherche } from './composables/useListe'
+import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal, recherche } from './composables/useListe'
 import FiltreGroupe from './components/FiltreGroupe.vue'
 import DossierApercu from './components/DossierApercu.vue'
 
 const route = useRoute()
 const router = useRouter()
 const { profil } = usePrototype()
-
-// Les liens gardent le profil de démonstration (?profil=…)
-const avecProfil = (path: string) => ({ path, query: route.query.profil ? { profil: route.query.profil } : {} })
-const items = computed<DsaasfrSidebarItem[]>(() => [
-  { text: 'Accueil', to: avecProfil('/') },
-  { text: 'Dossiers et procédures', to: avecProfil('/dossiers') },
-  { text: 'Commissions', to: avecProfil('/commissions') },
-  { text: 'Administration', to: avecProfil('/administration') },
-])
 
 // Menu utilisateur : le profil de démonstration se change ici (remplace la barre du prototype)
 const descriptions: Record<ProfilId, string> = {
@@ -40,7 +31,37 @@ const menuUtilisateur = computed<DsaasfrUserMenuItem[]>(() => [
   { text: 'Se déconnecter', icon: 'fr-icon-logout-box-r-line', separated: true, action: () => alert('Prototype : déconnexion simulée.') },
 ])
 
-const surListe = computed(() => route.name === 'dossiers')
+const surListe = computed(() => !!route.meta.perimetre)
+
+// Dossier ouvert (pages dossier) : sert au fil d'Ariane et à la rubrique courante
+const dossierCourant = computed(() => (route.params.num ? trouverDossier(route.params.num) : undefined))
+const filAriane = computed(() => {
+  const d = dossierCourant.value
+  if (!d) return undefined
+  const impaye = dansPerimetre(d, 'impayes')
+  return [
+    { text: 'Accueil', to: avecProfil('/') },
+    { text: impaye ? 'Impayés de loyer' : 'Autres motifs', to: avecProfil(impaye ? '/dossiers/impayes' : '/dossiers/autres-motifs') },
+    { text: `Dossier ${d.ref}` },
+  ]
+})
+
+// Les liens gardent le profil de démonstration (?profil=…)
+const avecProfil = (path: string) => ({ path, query: route.query.profil ? { profil: route.query.profil } : {} })
+const items = computed<DsaasfrSidebarItem[]>(() => [
+  { text: 'Accueil', to: avecProfil('/') },
+  {
+    text: 'Dossiers et procédures',
+    expanded: true,
+    menuItems: [
+      // Sur une page dossier, la liste du motif du dossier reste marquée comme rubrique courante
+      { text: 'Impayés de loyer', to: avecProfil('/dossiers/impayes'), active: route.name === 'impayes' || (!!dossierCourant.value && dansPerimetre(dossierCourant.value, 'impayes')) },
+      { text: 'Autres motifs', to: avecProfil('/dossiers/autres-motifs'), active: route.name === 'autres' || (!!dossierCourant.value && dansPerimetre(dossierCourant.value, 'autres')) },
+    ],
+  },
+  { text: 'Commissions', to: avecProfil('/commissions') },
+  { text: 'Administration', to: avecProfil('/administration') },
+])
 
 // Aperçu d'un dossier depuis la liste (?apercu=…), précédent / suivant dans la liste filtrée
 const apercu = usePreviewQuery()
@@ -68,7 +89,8 @@ function parcourir(pas: number) {
     </template>
 
     <template #breadcrumb>
-      <DsaasfrBreadcrumbBar />
+      <!-- Pages dossier : le niveau intermédiaire est la liste du motif du dossier -->
+      <DsaasfrBreadcrumbBar :items="filAriane" />
     </template>
 
     <!-- Barre d'outils : seulement sur la liste des dossiers -->
@@ -81,7 +103,7 @@ function parcourir(pas: number) {
             label="Rechercher un dossier"
             label-visible
             type="search"
-            placeholder="N° de dossier, nom, commune, bailleur"
+            placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
           />
         </template>
         <template #end>
