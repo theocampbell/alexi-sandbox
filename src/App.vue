@@ -6,15 +6,12 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePreviewQuery, type DsaasfrSidebarItem, type DsaasfrUserMenuItem } from '@dsaasfr/vue'
-import { DOSSIERS, OPTIONS_PROFIL, pluriel, trouverDossier, type ProfilId } from './data'
+import { OPTIONS_PROFIL, trouverDossier, type ProfilId } from './data'
 import { usePrototype } from './composables/usePrototype'
-import { communeDe, dansPerimetre, dossiersFiltres, filtres, GROUPES, occupantPrincipal, perimetre, recherche } from './composables/useListe'
+import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal } from './composables/useListe'
 import FiltreGroupe from './components/FiltreGroupe.vue'
 import DossierApercu from './components/DossierApercu.vue'
 
-/** Nombre de dossiers du motif affiché, et filtres en cours (pour « n dossiers sur N ») */
-const totalPerimetre = computed(() => DOSSIERS.filter((d) => dansPerimetre(d, perimetre.value)).length)
-const filtresActifs = computed(() => Object.values(filtres).some((v) => v.length))
 
 const route = useRoute()
 const router = useRouter()
@@ -99,13 +96,8 @@ function parcourir(pas: number) {
 
     <!-- Barre d'outils (filtres) : seulement sur la liste des dossiers ; la recherche est dans la page -->
     <template v-if="surListe" #toolbar>
-      <!-- Comme l'exemple DSaaSFR : nombre de dossiers à gauche, filtres groupés à droite -->
+      <!-- Filtres groupés à droite (comme l'exemple DSaaSFR) ; le nombre de résultats est sous la recherche, comme en prod -->
       <DsaasfrToolbar label="Filtres des dossiers">
-        <template #start>
-          <p class="fr-text--sm fr-mb-0" role="status">
-            {{ recherche || filtresActifs ? `${pluriel(dossiersFiltres.length, 'dossier')} sur ${totalPerimetre}` : pluriel(totalPerimetre, 'dossier') }}
-          </p>
-        </template>
         <template #end>
           <FiltreGroupe v-for="g in GROUPES" :key="g.id" v-bind="g" />
         </template>

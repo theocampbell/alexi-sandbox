@@ -10,6 +10,7 @@ import { useRoute } from 'vue-router'
 import { usePreviewQuery, type DsaasfrSelectedFilter } from '@dsaasfr/vue'
 import { formatEuros, pluriel, type Dossier } from '../data'
 import TableauDsfr from '../components/TableauDsfr.vue'
+import { usePrototype } from '../composables/usePrototype'
 import {
   adresseDe,
   ancienneteMois,
@@ -29,6 +30,7 @@ import {
 } from '../composables/useListe'
 
 const route = useRoute()
+const { peutModifier } = usePrototype()
 const apercu = usePreviewQuery()
 
 // La page fixe le périmètre de la liste (impayés / autres motifs)
@@ -52,31 +54,12 @@ const selection = computed<DsaasfrSelectedFilter[]>(() =>
  * Les triables ont une valeur de tri.
  */
 const COLONNES = ['Dossier', 'Titulaire du bail', 'Commune', 'Bailleur', 'Stade', 'Dette', 'Référent', 'Aperçu']
-/**
- * Variante à comparer (?variante=entetes) : une seule ligne de texte par dossier et des en-têtes
- * groupés sur deux rangées (« Dette » au-dessus de « Montant » et « Ancienneté »…).
- * Plus large : tient sur un écran de 1920 px, pas de 1280 px.
- */
-const variante = computed(() => route.query.variante === 'entetes')
-const COLONNES_ENTETES = [
-  'Dossier', 'Titulaire du bail', 'Occupants', 'Commune', 'Code postal', 'Bailleur', 'Stade', 'Montant', 'Ancienneté',
-  'Référent', 'Modifié le', 'Aperçu',
-]
-const GROUPES_ENTETES = [
-  { libelle: 'Ménage', colonnes: ['Titulaire du bail', 'Occupants'] },
-  { libelle: 'Adresse', colonnes: ['Commune', 'Code postal'] },
-  { libelle: 'Dette', colonnes: ['Montant', 'Ancienneté'] },
-]
 const TRI: Record<string, (d: Dossier) => string | number> = {
   'Titulaire du bail': (d) => nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom),
   Commune: (d) => adresseDe(d).commune,
   Stade: (d) => indexEtape(d) ?? -1,
   Dette: (d) => d.dette.montant,
-  Montant: (d) => d.dette.montant,
-  Ancienneté: (d) => ancienneteMois(d) ?? -1,
 }
-const colonnes = computed(() => (variante.value ? COLONNES_ENTETES : COLONNES))
-const triables = computed(() => Object.keys(TRI).filter((c) => colonnes.value.includes(c)))
 
 // Tri : un clic trie par ordre croissant, un deuxième par ordre décroissant, un troisième annule
 const triePar = ref<string | undefined>()
@@ -108,10 +91,15 @@ const pages = computed(() =>
 )
 const visibles = computed(() => tries.value.slice(page.value * PAR_PAGE, (page.value + 1) * PAR_PAGE))
 
-// Recherche : un brouillon, appliqué à la validation comme les filtres
+// Recherche comme en prod : les résultats se mettent à jour dès 2 caractères (ou champ vidé)
 const saisie = ref(recherche.value)
 watch(recherche, (t) => (saisie.value = t))
+watch(saisie, (t) => {
+  const q = t.trim()
+  if (q.length === 0 || q.length >= 2) recherche.value = q
+})
 const rechercher = () => (recherche.value = saisie.value.trim())
+const nbPages = computed(() => Math.max(1, Math.ceil(tries.value.length / PAR_PAGE)))
 
 /** Date courte (jj/mm/aaaa) pour gagner de la largeur ; la date longue reste en infobulle */
 const dateCourte = (texte: string) => dateTri(texte).split('-').reverse().join('/')
@@ -130,81 +118,44 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
       @remove="retirerFiltre"
       @clear="toutEffacer"
     />
-    <h1 class="fr-h3">{{ titre }}</h1>
-    <!-- Barre de recherche DSFR sous le titre, appliquée à la validation (Entrée ou bouton) -->
-    <div class="fr-grid-row fr-mb-3w">
-      <DsfrSearchBar
-        id="recherche-dossiers"
-        v-model="saisie"
-        class="fr-col-12 fr-col-md-8"
-        label="Rechercher un dossier"
-        button-text="Rechercher"
-        placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
-        @search="rechercher"
-      />
+    <div class="alexi-ligne-titre fr-mb-3w">
+      <h1 class="fr-h3 fr-mb-0">{{ titre }}</h1>
+      <!-- Action de la prod ; sans effet dans le prototype -->
+      <DsfrButton v-if="peutModifier" label="Créer un dossier" size="sm" />
     </div>
+    <!-- Recherche comme en prod : libellé et aide visibles, barre de recherche DSFR, mise à jour automatique -->
+    <form class="fr-mb-3w" @submit.prevent="rechercher">
+      <label class="fr-label" for="recherche-dossiers">
+        Rechercher par numéro de dossier, occupant, bailleur, adresse ou référent
+        <span class="fr-hint-text">Saisissez au moins 2 lettres ou chiffres : les résultats se mettent à jour automatiquement.</span>
+      </label>
+      <div class="fr-search-bar alexi-recherche fr-mt-1w" role="search">
+        <input id="recherche-dossiers" v-model="saisie" class="fr-input" type="search" autocomplete="off" />
+        <button class="fr-btn" type="submit" title="Rechercher">Rechercher</button>
+      </div>
+    </form>
+    <p class="fr-text--sm fr-icon-information-line alexi-icone-texte" role="status">
+      {{ dossiersFiltres.length > 1 ? `${dossiersFiltres.length} dossiers correspondent` : `${dossiersFiltres.length} dossier correspond` }} à votre recherche.
+      <template v-if="dossiersFiltres.length">Page {{ page + 1 }} sur {{ nbPages }}.</template>
+    </p>
 
-    <!-- Tableau DSFR resserré : une ligne par dossier (deux lignes de texte, ou une dans la variante) -->
+    <!-- Tableau DSFR resserré : une ligne par dossier, toujours sur deux lignes de texte -->
     <TableauDsfr
       v-if="visibles.length"
       class="alexi-liste-dense"
-      :class="{ 'alexi-liste-dense--une-ligne': variante }"
       :titre="`Liste des dossiers : ${titre}`"
-      :entetes="colonnes"
-      :groupes="variante ? GROUPES_ENTETES : undefined"
+      :entetes="COLONNES"
       petit
       premiere-fixe
-      :triables="triables"
+      :triables="Object.keys(TRI)"
       :trie-par="triePar"
       :trie-desc="trieDesc"
       @trier="trier"
     >
-      <!-- Variante : une seule ligne de texte -->
-      <template v-if="variante">
-        <tr v-for="d in visibles" :key="d.ref" :aria-current="apercu.item.value === d.ref ? 'true' : undefined">
-          <td class="fr-cell--fixed@md">
-            <RouterLink class="fr-link fr-text--sm" :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
-              {{ d.ref }}
-            </RouterLink>
-          </td>
-          <td>
-            <span class="alexi-tronque" :title="titulaires(d).map((t) => nomPrenom(t.nom)).join(', ')">
-              {{ nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom) }}<template v-if="titulaires(d).length > 1"> + {{ titulaires(d).length - 1 }}</template>
-            </span>
-          </td>
-          <td class="alexi-nombre">{{ d.occupants.length }}</td>
-          <td>
-            <span class="alexi-tronque" :title="`${adresseDe(d).adresse}, ${adresseDe(d).codePostal} ${adresseDe(d).commune}`">{{ adresseDe(d).commune }}</span>
-          </td>
-          <td>{{ adresseDe(d).codePostal }}</td>
-          <td>{{ d.bailleur.type === 'Bailleur social' ? 'Social' : 'Privé' }}</td>
-          <td>{{ stadeDe(d) ?? '–' }}</td>
-          <td class="alexi-nombre">{{ formatEuros(d.dette.montant) }}</td>
-          <td class="alexi-nombre">{{ ancienneteMois(d) === null ? '–' : `${ancienneteMois(d)} mois` }}</td>
-          <td>
-            <span v-if="d.referents.length" class="alexi-tronque" :title="d.referents.map((r) => r.nom).join(', ')">
-              {{ d.referents.map((r) => r.nom).join(', ') }}
-            </span>
-            <span v-else class="fr-text-mention--grey">Aucun</span>
-          </td>
-          <td><span :title="d.modifie">{{ dateCourte(d.modifie) }}</span></td>
-          <td>
-            <DsfrButton
-              tertiary
-              size="sm"
-              icon="fr-icon-eye-line"
-              icon-only
-              :label="`Aperçu du dossier ${d.ref}`"
-              :aria-pressed="apercu.item.value === d.ref"
-              @click="apercu.open(d.ref)"
-            />
-          </td>
-        </tr>
-      </template>
-      <tr v-for="d in visibles" v-else :key="d.ref" :aria-current="apercu.item.value === d.ref ? 'true' : undefined">
+      <tr v-for="d in visibles" :key="d.ref" :aria-current="apercu.item.value === d.ref ? 'true' : undefined">
         <td class="fr-cell--fixed@md">
           <!-- Le cas de démonstration est en infobulle (la liste des cas est sur l'accueil) -->
-          <RouterLink class="fr-link fr-text--sm" :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
+          <RouterLink class="fr-link fr-link--sm" :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
             {{ d.ref }}
           </RouterLink>
           <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">Modifié le {{ dateCourte(d.modifie) }}</span>

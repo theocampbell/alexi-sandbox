@@ -105,7 +105,9 @@ export function filtrer(brouillon?: { groupe: GroupeId; valeurs: string[] }) {
   return DOSSIERS.filter((d) => {
     if (!dansPerimetre(d, perimetre.value)) return false
     if (q) {
-      const texte = normaliser([d.ref, ...d.occupants.map((o) => o.nom), communeDe(d), d.bailleur.nom].join(' '))
+      // Comme en prod : numéro de dossier, occupants, bailleur, adresse, référents
+      const l = d.locaux.find((x) => x.principal) ?? d.locaux[0]!
+      const texte = normaliser([d.ref, ...d.occupants.map((o) => o.nom), d.bailleur.nom, l.titre, l.ligne2, ...d.referents.map((r) => r.nom)].join(' '))
       if (!texte.includes(q)) return false
     }
     return (Object.keys(filtres) as GroupeId[]).every((g) =>

@@ -265,13 +265,6 @@
 .alexi-liste-dense .fr-table__content tbody td {
   height: 3.5rem;
 }
-.alexi-liste-dense--une-ligne .fr-table__content tbody td {
-  height: auto;
-}
-/* En-tête de groupe centré au-dessus de ses colonnes */
-.alexi-liste-dense .fr-table__content th.alexi-entete-groupe {
-  text-align: center;
-}
 .alexi-liste-dense .fr-table__content td.alexi-coupable {
   white-space: normal;
 }
@@ -293,4 +286,15 @@
 .alexi-liste-dense .fr-table__content td.alexi-nombre {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Barre de recherche de la liste : largeur limitée comme en prod */
+.alexi-recherche {
+  max-width: 32rem;
+}
+/* Icône d'information devant le nombre de résultats (petite, alignée sur le texte) */
+.alexi-icone-texte::before {
+  --icon-size: 1rem;
+  margin-right: var(--dsaasfr-space-1v, 0.25rem);
+  vertical-align: -0.125rem;
 }
