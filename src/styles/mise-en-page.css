@@ -258,3 +258,17 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* Liste dense : chaque ligne tient sur une ligne de texte ; les colonnes longues sont coupées avec « … » */
+.alexi-liste-dense td,
+.alexi-liste-dense th {
+  white-space: nowrap;
+}
+.alexi-liste-dense .alexi-tronque {
+  max-width: 18ch;
+}
+/* Nombres alignés à droite pour les comparer d'un coup d'œil (plus précis que la règle DSFR des cellules) */
+.alexi-liste-dense .fr-table__content td.alexi-nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
