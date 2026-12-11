@@ -52,12 +52,31 @@ const selection = computed<DsaasfrSelectedFilter[]>(() =>
  * Les triables ont une valeur de tri.
  */
 const COLONNES = ['Dossier', 'Titulaire du bail', 'Commune', 'Bailleur', 'Stade', 'Dette', 'Référent', 'Aperçu']
+/**
+ * Variante à comparer (?variante=entetes) : une seule ligne de texte par dossier et des en-têtes
+ * groupés sur deux rangées (« Dette » au-dessus de « Montant » et « Ancienneté »…).
+ * Plus large : tient sur un écran de 1920 px, pas de 1280 px.
+ */
+const variante = computed(() => route.query.variante === 'entetes')
+const COLONNES_ENTETES = [
+  'Dossier', 'Titulaire du bail', 'Occupants', 'Commune', 'Code postal', 'Bailleur', 'Stade', 'Montant', 'Ancienneté',
+  'Référent', 'Modifié le', 'Aperçu',
+]
+const GROUPES_ENTETES = [
+  { libelle: 'Ménage', colonnes: ['Titulaire du bail', 'Occupants'] },
+  { libelle: 'Adresse', colonnes: ['Commune', 'Code postal'] },
+  { libelle: 'Dette', colonnes: ['Montant', 'Ancienneté'] },
+]
 const TRI: Record<string, (d: Dossier) => string | number> = {
   'Titulaire du bail': (d) => nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom),
   Commune: (d) => adresseDe(d).commune,
   Stade: (d) => indexEtape(d) ?? -1,
   Dette: (d) => d.dette.montant,
+  Montant: (d) => d.dette.montant,
+  Ancienneté: (d) => ancienneteMois(d) ?? -1,
 }
+const colonnes = computed(() => (variante.value ? COLONNES_ENTETES : COLONNES))
+const triables = computed(() => Object.keys(TRI).filter((c) => colonnes.value.includes(c)))
 
 // Tri : un clic trie par ordre croissant, un deuxième par ordre décroissant, un troisième annule
 const triePar = ref<string | undefined>()
@@ -89,6 +108,11 @@ const pages = computed(() =>
 )
 const visibles = computed(() => tries.value.slice(page.value * PAR_PAGE, (page.value + 1) * PAR_PAGE))
 
+// Recherche : un brouillon, appliqué à la validation comme les filtres
+const saisie = ref(recherche.value)
+watch(recherche, (t) => (saisie.value = t))
+const rechercher = () => (recherche.value = saisie.value.trim())
+
 /** Date courte (jj/mm/aaaa) pour gagner de la largeur ; la date longue reste en infobulle */
 const dateCourte = (texte: string) => dateTri(texte).split('-').reverse().join('/')
 
@@ -97,45 +121,90 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
 
 <template>
   <div>
+    <!-- Filtres choisis, à droite sous les boutons de filtre (comme l'exemple DSaaSFR) -->
     <DsaasfrSelectedFilters
       v-if="selection.length"
-      class="fr-mb-2w"
+      class="fr-mb-3w alexi-filtres-choisis"
       :items="selection"
       align="end"
       @remove="retirerFiltre"
       @clear="toutEffacer"
     />
     <h1 class="fr-h3">{{ titre }}</h1>
-    <div class="alexi-liste-entete">
-      <div class="alexi-recherche">
-        <DsfrInput
-          v-model="recherche"
-          label="Rechercher un dossier"
-          label-visible
-          type="search"
-          placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
-        />
-      </div>
-      <p class="fr-text--sm fr-mb-0" role="status">{{ pluriel(dossiersFiltres.length, 'dossier') }}</p>
+    <!-- Barre de recherche DSFR sous le titre, appliquée à la validation (Entrée ou bouton) -->
+    <div class="fr-grid-row fr-mb-3w">
+      <DsfrSearchBar
+        id="recherche-dossiers"
+        v-model="saisie"
+        class="fr-col-12 fr-col-md-8"
+        label="Rechercher un dossier"
+        button-text="Rechercher"
+        placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
+        @search="rechercher"
+      />
     </div>
 
-    <!-- Tableau DSFR resserré : une ligne par dossier, sur une seule ligne de texte -->
+    <!-- Tableau DSFR resserré : une ligne par dossier (deux lignes de texte, ou une dans la variante) -->
     <TableauDsfr
       v-if="visibles.length"
       class="alexi-liste-dense"
+      :class="{ 'alexi-liste-dense--une-ligne': variante }"
       :titre="`Liste des dossiers : ${titre}`"
-      :entetes="COLONNES"
+      :entetes="colonnes"
+      :groupes="variante ? GROUPES_ENTETES : undefined"
       petit
       premiere-fixe
-      :triables="Object.keys(TRI)"
+      :triables="triables"
       :trie-par="triePar"
       :trie-desc="trieDesc"
       @trier="trier"
     >
-      <tr v-for="d in visibles" :key="d.ref" :aria-current="apercu.item.value === d.ref ? 'true' : undefined">
+      <!-- Variante : une seule ligne de texte -->
+      <template v-if="variante">
+        <tr v-for="d in visibles" :key="d.ref" :aria-current="apercu.item.value === d.ref ? 'true' : undefined">
+          <td class="fr-cell--fixed@md">
+            <RouterLink class="fr-link fr-text--sm" :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
+              {{ d.ref }}
+            </RouterLink>
+          </td>
+          <td>
+            <span class="alexi-tronque" :title="titulaires(d).map((t) => nomPrenom(t.nom)).join(', ')">
+              {{ nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom) }}<template v-if="titulaires(d).length > 1"> + {{ titulaires(d).length - 1 }}</template>
+            </span>
+          </td>
+          <td class="alexi-nombre">{{ d.occupants.length }}</td>
+          <td>
+            <span class="alexi-tronque" :title="`${adresseDe(d).adresse}, ${adresseDe(d).codePostal} ${adresseDe(d).commune}`">{{ adresseDe(d).commune }}</span>
+          </td>
+          <td>{{ adresseDe(d).codePostal }}</td>
+          <td>{{ d.bailleur.type === 'Bailleur social' ? 'Social' : 'Privé' }}</td>
+          <td>{{ stadeDe(d) ?? '–' }}</td>
+          <td class="alexi-nombre">{{ formatEuros(d.dette.montant) }}</td>
+          <td class="alexi-nombre">{{ ancienneteMois(d) === null ? '–' : `${ancienneteMois(d)} mois` }}</td>
+          <td>
+            <span v-if="d.referents.length" class="alexi-tronque" :title="d.referents.map((r) => r.nom).join(', ')">
+              {{ d.referents.map((r) => r.nom).join(', ') }}
+            </span>
+            <span v-else class="fr-text-mention--grey">Aucun</span>
+          </td>
+          <td><span :title="d.modifie">{{ dateCourte(d.modifie) }}</span></td>
+          <td>
+            <DsfrButton
+              tertiary
+              size="sm"
+              icon="fr-icon-eye-line"
+              icon-only
+              :label="`Aperçu du dossier ${d.ref}`"
+              :aria-pressed="apercu.item.value === d.ref"
+              @click="apercu.open(d.ref)"
+            />
+          </td>
+        </tr>
+      </template>
+      <tr v-for="d in visibles" v-else :key="d.ref" :aria-current="apercu.item.value === d.ref ? 'true' : undefined">
         <td class="fr-cell--fixed@md">
           <!-- Le cas de démonstration est en infobulle (la liste des cas est sur l'accueil) -->
-          <RouterLink :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
+          <RouterLink class="fr-link fr-text--sm" :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
             {{ d.ref }}
           </RouterLink>
           <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">Modifié le {{ dateCourte(d.modifie) }}</span>

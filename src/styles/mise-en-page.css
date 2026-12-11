@@ -239,12 +239,6 @@
   color: var(--text-mention-grey);
 }
 
-/* Champ de recherche dans la barre d'outils de la liste : sans la marge basse du groupe de champ */
-.alexi-recherche.fr-input-group,
-.alexi-recherche .fr-input-group {
-  margin-bottom: 0;
-}
-
 /* Numéro de dossier sur une seule ligne */
 .alexi-sans-coupure {
   white-space: nowrap;
@@ -271,6 +265,13 @@
 .alexi-liste-dense .fr-table__content tbody td {
   height: 3.5rem;
 }
+.alexi-liste-dense--une-ligne .fr-table__content tbody td {
+  height: auto;
+}
+/* En-tête de groupe centré au-dessus de ses colonnes */
+.alexi-liste-dense .fr-table__content th.alexi-entete-groupe {
+  text-align: center;
+}
 .alexi-liste-dense .fr-table__content td.alexi-coupable {
   white-space: normal;
 }
@@ -284,17 +285,9 @@
   white-space: normal;
   vertical-align: bottom;
 }
-/* Recherche et nombre de dossiers sur une ligne au-dessus du tableau */
-.alexi-liste-entete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--dsaasfr-space-2w, 1rem);
-  margin-bottom: var(--dsaasfr-space-3w, 1.5rem);
-}
-.alexi-liste-entete .alexi-recherche {
-  flex: 0 1 28rem;
+/* Filtres choisis au plus près des boutons de filtre (1w sous la barre d'outils au lieu de 3w) */
+.alexi-filtres-choisis {
+  margin-top: calc(-1 * var(--dsaasfr-space-2w, 1rem));
 }
 /* Nombres alignés à droite pour les comparer d'un coup d'œil (plus précis que la règle DSFR des cellules) */
 .alexi-liste-dense .fr-table__content td.alexi-nombre {

@@ -15,7 +15,22 @@ const brouillon = ref<string[]>([])
 watch(ouvert, (o) => o && (brouillon.value = [...filtres[props.id]]))
 
 const resultats = computed(() => filtrer({ groupe: props.id, valeurs: brouillon.value }).length)
-const options = computed(() => props.options.map((o, i) => ({ name: `filtre-${props.id}`, id: `filtre-${props.id}-${i}`, value: o, label: o })))
+/**
+ * Comme dans l'exemple DSaaSFR : chaque option affiche le nombre de dossiers qu'elle donnerait
+ * avec les autres filtres appliqués ; une option qui ne donnerait rien est désactivée.
+ */
+const options = computed(() =>
+  props.options.map((o, i) => {
+    const n = filtrer({ groupe: props.id, valeurs: [o] }).length
+    return {
+      name: `filtre-${props.id}`,
+      id: `filtre-${props.id}-${i}`,
+      value: o,
+      label: `${o} (${n})`,
+      disabled: n === 0 && !brouillon.value.includes(o),
+    }
+  }),
+)
 
 function appliquer() {
   filtres[props.id] = [...brouillon.value]
@@ -28,6 +43,7 @@ function appliquer() {
     v-model:open="ouvert"
     :label="label"
     :icon="icon"
+    :data-filtre="id"
     :count="filtres[id].length"
     :apply-label="resultats ? `Afficher ${pluriel(resultats, 'dossier')}` : 'Aucun dossier'"
     :reset-disabled="brouillon.length === 0"
