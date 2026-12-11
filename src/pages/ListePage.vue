@@ -71,10 +71,12 @@ function trier(colonne: string) {
   } else if (!trieDesc.value) trieDesc.value = true
   else triePar.value = undefined
 }
+// Ordre par défaut, comme en prod : du dossier modifié le plus récemment au plus ancien
+const parDefaut = computed(() => [...dossiersFiltres.value].sort((a, b) => dateTri(b.modifie).localeCompare(dateTri(a.modifie))))
 const tries = computed(() => {
   const cle = triePar.value && TRI[triePar.value]
-  if (!cle) return dossiersFiltres.value
-  const liste = [...dossiersFiltres.value].sort((a, b) => {
+  if (!cle) return parDefaut.value
+  const liste = [...parDefaut.value].sort((a, b) => {
     const x = cle(a)
     const y = cle(b)
     return typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'fr')
@@ -137,6 +139,7 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
     <p class="fr-text--sm fr-icon-information-line alexi-icone-texte" role="status">
       {{ dossiersFiltres.length > 1 ? `${dossiersFiltres.length} dossiers correspondent` : `${dossiersFiltres.length} dossier correspond` }} à votre recherche.
       <template v-if="dossiersFiltres.length">Page {{ page + 1 }} sur {{ nbPages }}.</template>
+      <template v-if="dossiersFiltres.length > 1 && !triePar"> Triés du plus récemment modifié au plus ancien.</template>
     </p>
 
     <!-- Tableau DSFR resserré : une ligne par dossier, toujours sur deux lignes de texte -->
