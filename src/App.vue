@@ -8,7 +8,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { usePreviewQuery, type DsaasfrSidebarItem, type DsaasfrUserMenuItem } from '@dsaasfr/vue'
 import { OPTIONS_PROFIL, trouverDossier, type ProfilId } from './data'
 import { usePrototype } from './composables/usePrototype'
-import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal, recherche } from './composables/useListe'
+import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal } from './composables/useListe'
 import FiltreGroupe from './components/FiltreGroupe.vue'
 import DossierApercu from './components/DossierApercu.vue'
 
@@ -93,20 +93,10 @@ function parcourir(pas: number) {
       <DsaasfrBreadcrumbBar :items="filAriane" />
     </template>
 
-    <!-- Barre d'outils : seulement sur la liste des dossiers -->
+    <!-- Barre d'outils (filtres) : seulement sur la liste des dossiers ; la recherche est dans la page -->
     <template v-if="surListe" #toolbar>
-      <DsaasfrToolbar label="Recherche et filtres des dossiers">
+      <DsaasfrToolbar label="Filtres des dossiers">
         <template #start>
-          <DsfrInput
-            v-model="recherche"
-            class="alexi-recherche"
-            label="Rechercher un dossier"
-            label-visible
-            type="search"
-            placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
-          />
-        </template>
-        <template #end>
           <FiltreGroupe v-for="g in GROUPES" :key="g.id" v-bind="g" />
         </template>
       </DsaasfrToolbar>

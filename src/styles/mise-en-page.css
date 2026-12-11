@@ -265,7 +265,24 @@
   white-space: nowrap;
 }
 .alexi-liste-dense .alexi-tronque {
-  max-width: 18ch;
+  max-width: 16ch;
+}
+/* En-têtes sur plusieurs lignes : la largeur des colonnes suit les données, pas les intitulés */
+.alexi-liste-dense .fr-table__content th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+/* Recherche et nombre de dossiers sur une ligne au-dessus du tableau */
+.alexi-liste-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--dsaasfr-space-2w, 1rem);
+  margin-bottom: var(--dsaasfr-space-3w, 1.5rem);
+}
+.alexi-liste-entete .alexi-recherche {
+  flex: 0 1 28rem;
 }
 /* Nombres alignés à droite pour les comparer d'un coup d'œil (plus précis que la règle DSFR des cellules) */
 .alexi-liste-dense .fr-table__content td.alexi-nombre {

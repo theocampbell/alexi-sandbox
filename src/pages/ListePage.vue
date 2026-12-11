@@ -2,6 +2,7 @@
 /**
  * Liste des dossiers (une page par motif : impayés de loyer, autres motifs) : tableau DSFR resserré,
  * une ligne par dossier sur une seule ligne de texte, tri, première colonne fixe, pagination.
+ * Objectif : tenir dans la largeur d'un écran de 1280 px sans défilement horizontal.
  * La recherche porte sur tous les occupants, pas seulement le titulaire affiché.
  */
 import { computed, ref, watch, watchEffect } from 'vue'
@@ -15,6 +16,7 @@ import {
   dateTri,
   dossiersFiltres,
   filtres,
+  recherche,
   GROUPES,
   indexEtape,
   nomPrenom,
@@ -45,12 +47,11 @@ const selection = computed<DsaasfrSelectedFilter[]>(() =>
 
 /** Colonnes ; les triables ont une valeur de tri */
 const COLONNES = [
-  'N° dossier', 'Titulaire du bail', 'Vulnérabilité', 'Occupants', 'Adresse', 'Code postal', 'Commune', 'Bailleur', 'Stade',
+  'N° dossier', 'Titulaire du bail', 'Occupants', 'Commune', 'Code postal', 'Bailleur', 'Stade',
   'Montant de la dette', 'Ancienneté de la dette', 'Référent', 'Organisme d’accompagnement', 'Modifié le', 'Aperçu',
 ]
 const TRI: Record<string, (d: Dossier) => string | number> = {
   'Titulaire du bail': (d) => nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom),
-  Occupants: (d) => d.occupants.length,
   Commune: (d) => adresseDe(d).commune,
   Stade: (d) => indexEtape(d) ?? -1,
   'Montant de la dette': (d) => d.dette.montant,
@@ -88,6 +89,9 @@ const pages = computed(() =>
 )
 const visibles = computed(() => tries.value.slice(page.value * PAR_PAGE, (page.value + 1) * PAR_PAGE))
 
+/** Date courte (jj/mm/aaaa) pour gagner de la largeur ; la date longue reste en infobulle */
+const dateCourte = (texte: string) => dateTri(texte).split('-').reverse().join('/')
+
 const avecProfil = computed(() => (route.query.profil ? { profil: route.query.profil } : {}))
 </script>
 
@@ -102,7 +106,17 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
       @clear="toutEffacer"
     />
     <h1 class="fr-h3">{{ titre }}</h1>
-    <p class="fr-text--sm" role="status">{{ pluriel(dossiersFiltres.length, 'dossier') }}</p>
+    <div class="alexi-liste-entete">
+      <DsfrInput
+        v-model="recherche"
+        class="alexi-recherche"
+        label="Rechercher un dossier"
+        label-visible
+        type="search"
+        placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
+      />
+      <p class="fr-text--sm fr-mb-0" role="status">{{ pluriel(dossiersFiltres.length, 'dossier') }}</p>
+    </div>
 
     <!-- Tableau DSFR resserré : une ligne par dossier, sur une seule ligne de texte -->
     <TableauDsfr
@@ -129,11 +143,12 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
             {{ nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom) }}<template v-if="titulaires(d).length > 1"> + {{ titulaires(d).length - 1 }}</template>
           </span>
         </td>
-        <td><DsfrBadge v-if="d.vulnerable" label="Oui" type="new" no-icon small /></td>
         <td class="alexi-nombre">{{ d.occupants.length }}</td>
-        <td><span class="alexi-tronque" :title="adresseDe(d).adresse">{{ adresseDe(d).adresse }}</span></td>
+        <!-- La rue n'est pas affichée (largeur) : adresse complète en infobulle et dans l'aperçu -->
+        <td>
+          <span class="alexi-tronque" :title="`${adresseDe(d).adresse}, ${adresseDe(d).codePostal} ${adresseDe(d).commune}`">{{ adresseDe(d).commune }}</span>
+        </td>
         <td>{{ adresseDe(d).codePostal }}</td>
-        <td>{{ adresseDe(d).commune }}</td>
         <td>{{ d.bailleur.type === 'Bailleur social' ? 'Social' : 'Privé' }}</td>
         <td>{{ stadeDe(d) ?? '–' }}</td>
         <td class="alexi-nombre">{{ formatEuros(d.dette.montant) }}</td>
@@ -148,7 +163,7 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
           <span v-if="d.organismeAccompagnement" class="alexi-tronque" :title="d.organismeAccompagnement.nom">{{ d.organismeAccompagnement.nom }}</span>
           <span v-else class="fr-text-mention--grey">–</span>
         </td>
-        <td>{{ d.modifie }}</td>
+        <td><span :title="d.modifie">{{ dateCourte(d.modifie) }}</span></td>
         <td>
           <DsfrButton
             tertiary
