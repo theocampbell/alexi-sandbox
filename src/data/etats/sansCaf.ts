@@ -6,6 +6,7 @@ import type { Dossier } from '../types'
  */
 const dossier: Dossier = {
   ref: '2026-034-1052410',
+  cas: 'Dossier complet sans signalement CAF',
   vulnerable: false,
   referents: [{ nom: 'Julie NAVARRO', email: 'julie.navarro@ddets.exemple.gouv.fr' }],
   cree: '4 nov. 2026',

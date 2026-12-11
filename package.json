@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dsaasfr/vue": "^0.4.0",
     "@gouvfr/dsfr": "~1.14.4",
     "@gouvminint/vue-dsfr": "^8.21.0",
     "@iconify/vue": "^5.0.5",

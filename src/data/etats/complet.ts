@@ -3,6 +3,7 @@ import { BAILLEUR_IMMOGEST, BASE_OCCUPANTS, CAF_COMPLET } from '../communs'
 
 const dossier: Dossier = {
   ref: '2026-034-1047676',
+  cas: 'Dossier complet (signalement CAF)',
   vulnerable: true,
   referents: [{ nom: 'Julie NAVARRO', email: 'julie.navarro@ddets.exemple.gouv.fr' }],
   cree: '28 oct. 2026',

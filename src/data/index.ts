@@ -1,4 +1,5 @@
-import type { Dossier, EtatId, ProfilId } from './types'
+import type { Dossier, ProfilId } from './types'
+import { ORDINAIRES } from './ordinaires'
 import complet from './etats/complet'
 import incomplet from './etats/incomplet'
 import sansCaf from './etats/sansCaf'
@@ -8,7 +9,8 @@ import { cafFoyer, cafIndicateurs, cafPrestations, cafSignalements } from './eta
 
 export * from './types'
 
-export const ETATS: Record<EtatId, Dossier> = {
+/** Tous les dossiers : d'abord les cas de démonstration, puis les dossiers ordinaires */
+export const DOSSIERS: Dossier[] = [
   complet,
   sansCaf,
   incomplet,
@@ -18,19 +20,11 @@ export const ETATS: Record<EtatId, Dossier> = {
   cafIndicateurs,
   cafPrestations,
   cafSignalements,
-}
-
-export const OPTIONS_ETAT: { value: EtatId; text: string }[] = [
-  { value: 'complet', text: 'Dossier complet (signalement CAF)' },
-  { value: 'sansCaf', text: 'Dossier complet sans signalement CAF' },
-  { value: 'incomplet', text: 'Informations manquantes' },
-  { value: 'avance', text: 'Procédure avancée et plusieurs procédures' },
-  { value: 'nombreux', text: 'Ménage nombreux et noms longs' },
-  { value: 'cafFoyer', text: 'CAF : situation foyer seule' },
-  { value: 'cafIndicateurs', text: 'CAF : foyer + indicateurs' },
-  { value: 'cafPrestations', text: 'CAF : foyer + indicateurs + prestations' },
-  { value: 'cafSignalements', text: 'CAF : indicateurs signalés (surendettement, protection, grossesse)' },
+  ...ORDINAIRES,
 ]
+
+/** Dossier par son numéro */
+export const trouverDossier = (ref: unknown) => DOSSIERS.find((d) => d.ref === ref)
 
 export const OPTIONS_PROFIL: { value: ProfilId; text: string }[] = [
   { value: 'gestionnaire', text: 'Gestionnaire DDETS' },

@@ -10,16 +10,6 @@ export const ETAPES = [
   'Exécution',
 ] as const
 
-export type EtatId =
-  | 'complet'
-  | 'sansCaf'
-  | 'incomplet'
-  | 'avance'
-  | 'nombreux'
-  | 'cafFoyer'
-  | 'cafIndicateurs'
-  | 'cafPrestations'
-  | 'cafSignalements'
 export type ProfilId = 'gestionnaire' | 'admin' | 'lecture'
 
 export interface Occupant {
@@ -130,6 +120,8 @@ export interface Bailleur {
 
 export interface Dossier {
   ref: string
+  /** Cas de démonstration illustré par ce dossier (affiché dans la liste) */
+  cas?: string
   vulnerable: boolean
   /** Référents du dossier : 0, 1 ou plusieurs personnes (pas d'organisation référente) */
   referents: { nom: string; email: string }[]

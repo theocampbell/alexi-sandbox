@@ -12,10 +12,11 @@ npm run build      # vérification des types + build dans dist/
 npm run preview    # sert le build
 ```
 
-Pour ouvrir un cas précis : `/dossiers/2026-034-1047676/synthese?etat=avance&profil=lecture`.
+Pages : `/` (accueil, liste des cas à tester), `/dossiers` (liste), `/dossiers/:num/synthese|informations|accompagnement|procedure`.
 
-- `etat` : `complet` · `sansCaf` · `incomplet` · `avance` · `nombreux`
-- `profil` : `gestionnaire` · `admin` · `lecture`
+**Un dossier par cas** : chaque cas à tester est un vrai dossier de la liste (son libellé s'affiche sous le numéro et sur l'accueil). Exemple : `/dossiers/2025-034-0983114/synthese` (procédure avancée).
+
+**Profil** : se change depuis le menu utilisateur (bas de la barre latérale), gardé dans l'URL : `?profil=gestionnaire|admin|lecture` (gestionnaire par défaut).
 
 ## Publication
 
@@ -24,13 +25,18 @@ Une seule fois dans GitHub : Settings › Pages › Source : **GitHub Actions**.
 
 ## Structure
 
+Le prototype utilise la bibliothèque **DSaaSFR** (`@dsaasfr/vue`, motifs d'application SaaS au-dessus de Vue DSFR) pour la coque : barre latérale, fil d'Ariane, barre d'outils, filtres, aperçu.
+
 ```
 src/
-  data/            un fichier de données fictives par état (etats/*.ts) + types
-  composables/     usePrototype : état, profil et dossier lus depuis l'URL
-  components/      barre du prototype, en-tête du dossier, tableaux
-  pages/           DossierPage (onglets) + un composant par onglet
-  router.ts        routes /dossiers/:num/{synthese,informations,accompagnement,procedure}
+  App.vue          coque DSaaSFR : barre latérale, menu utilisateur (profil), fil d'Ariane,
+                   barre d'outils de la liste, aperçu d'un dossier
+  data/            dossiers fictifs : cas de démonstration (etats/*.ts), dossiers ordinaires
+                   générés (ordinaires.ts), types ; DOSSIERS et trouverDossier dans index.ts
+  composables/     usePrototype (dossier de l'URL, profil), useListe (recherche, filtres)
+  components/      en-tête du dossier, données CAF, tableaux, filtres, aperçu
+  pages/           accueil, liste, page dossier (onglets) + un composant par onglet
+  router.ts        routes et libellés du fil d'Ariane (meta.title / meta.breadcrumb)
   styles/          mise en page uniquement (variables DSFR pour les couleurs)
 ```
 
@@ -39,7 +45,9 @@ src/
 - **Onglets synchronisés avec le routeur.** `DsfrTabs` reste le vrai composant d'onglets (`role="tab"`, flèches du clavier). L'index de l'onglet se calcule à partir de la route, et changer d'onglet pousse la route : l'URL, l'ouverture directe d'une URL et le bouton retour fonctionnent. Seul l'onglet actif rend son contenu (`RouterView`), pour éviter les identifiants en double.
 - **Pas de liens vers une section** : un lien ouvre un onglet, pas un endroit précis de l'onglet. Les ancres se battaient avec l'animation de glissement des onglets DSFR. Si les onglets sont sortis de l'écran (lien en bas de la Synthèse), la page remonte au début des onglets.
 - **Onglet Accompagnement** (ajouté après le brief) : il regroupe ce qui concerne le suivi social, pour accueillir les futures fonctionnalités des travailleurs sociaux. Il contient, dans l'ordre : l'organisme d'accompagnement sociojuridique (on désigne la structure, pas une personne), puis les Commissions (déplacées depuis Informations : date, instance, statut). Informations garde « Acteurs et contacts » : commissaire de justice et autres contacts (avocat, curateur, proche…), avec « Ajouter un contact ».
-- **État et profil dans l'URL** (`?etat=…&profil=…`). Changer d'état met aussi à jour le numéro de dossier dans le chemin. Sans `?etat`, l'état se déduit du numéro.
+- **Navigation DSaaSFR** : barre latérale (Accueil, Dossiers et procédures, Commissions, Administration) au lieu de l'en-tête DSFR horizontal. Commissions et Administration sont hors périmètre du prototype.
+- **Liste des dossiers** : recherche (numéro, nom, commune, bailleur), filtres groupés DSaaSFR (Étape, Situation, Référent ; on coche puis « Afficher n dossiers »), filtres appliqués en étiquettes retirables, tableau, aperçu du dossier (bouton œil) avec dossier précédent / suivant dans la liste filtrée et « Ouvrir le dossier ». L'aperçu est dans l'URL (`?apercu=…`).
+- **Profil dans l'URL** (`?profil=…`), changé depuis le menu utilisateur ; les liens le gardent.
 - **Lecture seule** : les boutons d'action sont retirés du DOM, pas désactivés.
 - **Pas de graphique** : le graphique de l'évolution de la dette a été retiré (peu d'apport pour beaucoup de place). Le détail est dans le tableau de la dette, dans Informations.
 - **« soit X mois de loyer »** : calculé, pas saisi : « Dont loyer » de la dernière information sur la dette ÷ « Montant du dernier loyer connu » (CAF), arrondi au dixième. Les charges et frais annexes ne sont pas comptés comme du loyer. Sans loyer CAF connu, la ligne n'apparaît pas.

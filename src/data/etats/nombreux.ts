@@ -20,6 +20,7 @@ const enfants: Occupant[] = prenoms.map((p, i) => {
 
 const dossier: Dossier = {
   ref: '2026-034-1049980',
+  cas: 'Ménage nombreux et noms longs',
   vulnerable: true,
   referents: [
     { nom: 'Marc-Antoine DU PLESSIS-VERNEUIL', email: 'marc-antoine.duplessis-verneuil@ddets.exemple.gouv.fr' },

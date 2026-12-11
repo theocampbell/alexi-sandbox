@@ -2,6 +2,7 @@ import type { Dossier } from '../types'
 
 const dossier: Dossier = {
   ref: '2026-034-1051203',
+  cas: 'Informations manquantes',
   vulnerable: false,
   referents: [],
   cree: '12 nov. 2026',

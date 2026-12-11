@@ -24,11 +24,6 @@ const indexOnglet = computed({
   },
 })
 
-const fil = computed(() => [
-  { text: 'Accueil', to: '/' },
-  { text: 'Dossiers et procédures', to: '/' },
-  { text: `Dossier ${dossier.value.ref}` },
-])
 
 // Titre de page unique par onglet (RGAA 8.6)
 watchEffect(() => {
@@ -38,9 +33,8 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="fr-container fr-mt-3w fr-mt-md-5w fr-mb-5w">
-    <DsfrBreadcrumb :links="fil" class="fr-mt-0 fr-mb-2w" />
-
+  <!-- Conteneur, marges et fil d'Ariane : fournis par le shell DSaaSFR -->
+  <div>
     <DossierEntete />
 
     <DsfrTabs v-model="indexOnglet" tab-list-name="Sections du dossier" :tab-titles="titresOnglets">

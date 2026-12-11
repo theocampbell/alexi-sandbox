@@ -3,6 +3,7 @@ import { BASE_OCCUPANTS, cafPour } from '../communs'
 
 const dossier: Dossier = {
   ref: '2025-034-0983114',
+  cas: 'Procédure avancée et plusieurs procédures',
   vulnerable: true,
   referents: [
     { nom: 'Sophie DURAND', email: 'sophie.durand@ddets.exemple.gouv.fr' },

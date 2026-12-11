@@ -1,33 +1,16 @@
 import { computed } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { ETATS, ETAPES, type EtatId, type ProfilId } from '../data'
+import { DOSSIERS, ETAPES, trouverDossier, type ProfilId } from '../data'
 
-const ETAT_IDS = Object.keys(ETATS) as EtatId[]
 const PROFIL_IDS: ProfilId[] = ['gestionnaire', 'admin', 'lecture']
 
 /**
- * État du prototype : le dossier affiché et le profil viennent de l'URL
- * (?etat=…&profil=…) pour pouvoir partager un lien vers un cas précis.
+ * Le dossier affiché vient du numéro dans l'URL (/dossiers/:num/…). Seul le profil reste un
+ * réglage de démonstration (?profil=…), pour partager un lien vers un cas précis.
  */
 export function usePrototype() {
   const route = useRoute()
   const router = useRouter()
-
-  const etat = computed<EtatId>({
-    get() {
-      const q = route.query.etat
-      if (typeof q === 'string' && ETAT_IDS.includes(q as EtatId)) return q as EtatId
-      // Sans ?etat, on retrouve l'état à partir du numéro de dossier de l'URL
-      return ETAT_IDS.find((id) => ETATS[id].ref === route.params.num) ?? 'complet'
-    },
-    set(v) {
-      router.replace({
-        name: route.name ?? 'synthese',
-        params: { num: ETATS[v].ref },
-        query: { ...route.query, etat: v },
-      })
-    },
-  })
 
   const profil = computed<ProfilId>({
     get() {
@@ -39,7 +22,7 @@ export function usePrototype() {
     },
   })
 
-  const dossier = computed(() => ETATS[etat.value])
+  const dossier = computed(() => trouverDossier(route.params.num) ?? DOSSIERS[0]!)
   const procedureEnCours = computed(() => dossier.value.procedures.find((p) => !p.close) ?? null)
   const etapeEnCours = computed(() => {
     const e = procedureEnCours.value?.etape
@@ -50,12 +33,12 @@ export function usePrototype() {
   const peutModifier = computed(() => profil.value !== 'lecture')
   const estAdmin = computed(() => profil.value === 'admin')
 
-  /** Lien vers un onglet du dossier courant, en gardant ?etat et ?profil */
+  /** Lien vers un onglet du dossier courant, en gardant ?profil */
   const lien = (name: string): RouteLocationRaw => ({
     name,
     params: { num: dossier.value.ref },
     query: route.query,
   })
 
-  return { etat, profil, dossier, procedureEnCours, etapeEnCours, peutModifier, estAdmin, lien }
+  return { profil, dossier, procedureEnCours, etapeEnCours, peutModifier, estAdmin, lien }
 }

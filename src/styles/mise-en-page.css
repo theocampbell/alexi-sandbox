@@ -238,3 +238,14 @@
   white-space: normal !important;
   color: var(--text-mention-grey);
 }
+
+/* Champ de recherche dans la barre d'outils de la liste : sans la marge basse du groupe de champ */
+.alexi-recherche.fr-input-group,
+.alexi-recherche .fr-input-group {
+  margin-bottom: 0;
+}
+
+/* Numéro de dossier sur une seule ligne */
+.alexi-sans-coupure {
+  white-space: nowrap;
+}
