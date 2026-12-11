@@ -261,6 +261,13 @@
 .alexi-liste-dense .alexi-tronque {
   max-width: 13ch;
 }
+/* Titulaire du bail : la place prise au référent (affiché « J. NOM ») */
+.alexi-liste-dense .alexi-tronque--long {
+  max-width: 17ch;
+}
+.alexi-liste-dense .alexi-tronque--court {
+  max-width: 10ch;
+}
 /* Toutes les lignes ont la même hauteur (deux lignes de texte), 7w sur l'échelle DSFR */
 .alexi-liste-dense .fr-table__content tbody td {
   height: 3.5rem;
@@ -297,4 +304,10 @@
   --icon-size: 1rem;
   margin-right: var(--dsaasfr-space-1v, 0.25rem);
   vertical-align: -0.125rem;
+}
+/* Écrans larges (1440 px et plus) : le nom du titulaire en entier le plus souvent */
+@media (min-width: 90em) {
+  .alexi-liste-dense .alexi-tronque--long {
+    max-width: 24ch;
+  }
 }

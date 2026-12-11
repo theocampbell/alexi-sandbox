@@ -103,6 +103,14 @@ watch(saisie, (t) => {
 const rechercher = () => (recherche.value = saisie.value.trim())
 const nbPages = computed(() => Math.max(1, Math.ceil(tries.value.length / PAR_PAGE)))
 
+/** « Julie NAVARRO » → « J. NAVARRO », « Marc-Antoine DURAND » → « M.-A. DURAND » (nom complet en infobulle) */
+const initialeNom = (nom: string) => {
+  const i = nom.search(/\s[A-ZÀ-Ý'’-]{2,}/)
+  if (i < 0) return nom
+  const initiales = nom.slice(0, i).split('-').map((p) => `${p.trim()[0]}.`).join('-')
+  return `${initiales}${nom.slice(i)}`
+}
+
 /** Date courte (jj/mm/aaaa) pour gagner de la largeur ; la date longue reste en infobulle */
 const dateCourte = (texte: string) => dateTri(texte).split('-').reverse().join('/')
 
@@ -164,7 +172,7 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
           <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">Modifié le {{ dateCourte(d.modifie) }}</span>
         </td>
         <td>
-          <span class="alexi-tronque" :title="titulaires(d).map((t) => nomPrenom(t.nom)).join(', ')">
+          <span class="alexi-tronque alexi-tronque--long" :title="titulaires(d).map((t) => nomPrenom(t.nom)).join(', ')">
             {{ nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom) }}<template v-if="titulaires(d).length > 1"> + {{ titulaires(d).length - 1 }}</template>
           </span>
           <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">{{ pluriel(d.occupants.length, 'occupant') }}</span>
@@ -183,8 +191,8 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
         </td>
         <td>
           <template v-if="d.referents.length">
-            <span class="alexi-tronque" :title="d.referents[0]!.nom">{{ d.referents[0]!.nom }}</span>
-            <span v-if="d.referents.length > 1" class="alexi-ligne2 fr-text--xs fr-text-mention--grey">+ {{ pluriel(d.referents.length - 1, 'autre référent') }}</span>
+            <span class="alexi-tronque alexi-tronque--court" :title="d.referents.map((r) => r.nom).join(', ')">{{ initialeNom(d.referents[0]!.nom) }}</span>
+            <span v-if="d.referents.length > 1" class="alexi-ligne2 fr-text--xs fr-text-mention--grey">+ {{ d.referents.length - 1 }} autre{{ d.referents.length > 2 ? 's' : '' }}</span>
           </template>
           <span v-else class="fr-text-mention--grey">Aucun</span>
         </td>
