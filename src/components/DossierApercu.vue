@@ -22,6 +22,7 @@ const lignes = computed(() => {
     ['Logement', `${(d.locaux.find((l) => l.principal) ?? d.locaux[0]!).titre}, ${communeDe(d)}`],
     ['Bailleur', `${d.bailleur.nom} (${d.bailleur.type.toLowerCase()})`],
     ['Référent', d.referents.length ? d.referents.map((r) => r.nom).join(', ') : 'Pas de référent'],
+    ...(d.organismeAccompagnement ? [['Organisme d’accompagnement', d.organismeAccompagnement.nom]] : []),
     ...(commission ? [['Commission', `Réunion du ${commission.date} · ${commission.instance}`]] : []),
   ] as [string, string][]
 })

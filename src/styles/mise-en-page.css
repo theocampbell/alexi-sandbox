@@ -265,7 +265,19 @@
   white-space: nowrap;
 }
 .alexi-liste-dense .alexi-tronque {
-  max-width: 16ch;
+  max-width: 13ch;
+}
+/* Toutes les lignes ont la même hauteur (deux lignes de texte), 7w sur l'échelle DSFR */
+.alexi-liste-dense .fr-table__content tbody td {
+  height: 3.5rem;
+}
+.alexi-liste-dense .fr-table__content td.alexi-coupable {
+  white-space: normal;
+}
+/* Seconde ligne de texte des cellules de la liste (toujours présente : lignes de hauteur égale) */
+.alexi-ligne2 {
+  display: block;
+  margin: 0;
 }
 /* En-têtes sur plusieurs lignes : la largeur des colonnes suit les données, pas les intitulés */
 .alexi-liste-dense .fr-table__content th {

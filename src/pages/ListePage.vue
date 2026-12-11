@@ -45,18 +45,18 @@ const selection = computed<DsaasfrSelectedFilter[]>(() =>
   GROUPES.value.filter((g) => filtres[g.id].length).map((g) => ({ key: g.id, label: g.label, values: filtres[g.id] })),
 )
 
-/** Colonnes ; les triables ont une valeur de tri */
-const COLONNES = [
-  'N° dossier', 'Titulaire du bail', 'Occupants', 'Commune', 'Code postal', 'Bailleur', 'Stade',
-  'Montant de la dette', 'Ancienneté de la dette', 'Référent', 'Organisme d’accompagnement', 'Modifié le', 'Aperçu',
-]
+/**
+ * Colonnes. Chaque ligne fait toujours deux lignes de texte : la seconde (petite, grise) complète la
+ * première et se lit seule (« Modifié le … », « 3 occupants », « depuis 18 mois »), ce qui permet
+ * des intitulés courts et un tableau qui tient dans un écran de 1280 px, aperçu compris.
+ * Les triables ont une valeur de tri.
+ */
+const COLONNES = ['Dossier', 'Titulaire du bail', 'Commune', 'Bailleur', 'Stade', 'Dette', 'Référent', 'Aperçu']
 const TRI: Record<string, (d: Dossier) => string | number> = {
   'Titulaire du bail': (d) => nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom),
   Commune: (d) => adresseDe(d).commune,
   Stade: (d) => indexEtape(d) ?? -1,
-  'Montant de la dette': (d) => d.dette.montant,
-  'Ancienneté de la dette': (d) => ancienneteMois(d) ?? -1,
-  'Modifié le': (d) => dateTri(d.modifie),
+  Dette: (d) => d.dette.montant,
 }
 
 // Tri : un clic trie par ordre croissant, un deuxième par ordre décroissant, un troisième annule
@@ -107,14 +107,15 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
     />
     <h1 class="fr-h3">{{ titre }}</h1>
     <div class="alexi-liste-entete">
-      <DsfrInput
-        v-model="recherche"
-        class="alexi-recherche"
-        label="Rechercher un dossier"
-        label-visible
-        type="search"
-        placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
-      />
+      <div class="alexi-recherche">
+        <DsfrInput
+          v-model="recherche"
+          label="Rechercher un dossier"
+          label-visible
+          type="search"
+          placeholder="N° de dossier, nom d’un occupant, commune, bailleur"
+        />
+      </div>
       <p class="fr-text--sm fr-mb-0" role="status">{{ pluriel(dossiersFiltres.length, 'dossier') }}</p>
     </div>
 
@@ -137,33 +138,33 @@ const avecProfil = computed(() => (route.query.profil ? { profil: route.query.pr
           <RouterLink :to="{ name: 'synthese', params: { num: d.ref }, query: avecProfil }" :title="d.cas ? `Cas : ${d.cas}` : undefined">
             {{ d.ref }}
           </RouterLink>
+          <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">Modifié le {{ dateCourte(d.modifie) }}</span>
         </td>
         <td>
           <span class="alexi-tronque" :title="titulaires(d).map((t) => nomPrenom(t.nom)).join(', ')">
             {{ nomPrenom((titulaires(d)[0] ?? d.occupants[0]!).nom) }}<template v-if="titulaires(d).length > 1"> + {{ titulaires(d).length - 1 }}</template>
           </span>
+          <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">{{ pluriel(d.occupants.length, 'occupant') }}</span>
         </td>
-        <td class="alexi-nombre">{{ d.occupants.length }}</td>
         <!-- La rue n'est pas affichée (largeur) : adresse complète en infobulle et dans l'aperçu -->
         <td>
           <span class="alexi-tronque" :title="`${adresseDe(d).adresse}, ${adresseDe(d).codePostal} ${adresseDe(d).commune}`">{{ adresseDe(d).commune }}</span>
+          <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">{{ adresseDe(d).codePostal }}</span>
         </td>
-        <td>{{ adresseDe(d).codePostal }}</td>
         <td>{{ d.bailleur.type === 'Bailleur social' ? 'Social' : 'Privé' }}</td>
-        <td>{{ stadeDe(d) ?? '–' }}</td>
-        <td class="alexi-nombre">{{ formatEuros(d.dette.montant) }}</td>
-        <td class="alexi-nombre">{{ ancienneteMois(d) === null ? '–' : `${ancienneteMois(d)} mois` }}</td>
-        <td>
-          <span v-if="d.referents.length" class="alexi-tronque" :title="d.referents.map((r) => r.nom).join(', ')">
-            {{ d.referents.map((r) => r.nom).join(', ') }}
-          </span>
-          <span v-else class="fr-text-mention--grey">–</span>
+        <!-- Le stade peut passer sur deux lignes : la ligne du tableau en fait déjà deux -->
+        <td class="alexi-coupable">{{ stadeDe(d) ?? '–' }}</td>
+        <td class="alexi-nombre">
+          {{ formatEuros(d.dette.montant) }}
+          <span class="alexi-ligne2 fr-text--xs fr-text-mention--grey">{{ ancienneteMois(d) === null ? 'Ancienneté inconnue' : `depuis ${ancienneteMois(d)} mois` }}</span>
         </td>
         <td>
-          <span v-if="d.organismeAccompagnement" class="alexi-tronque" :title="d.organismeAccompagnement.nom">{{ d.organismeAccompagnement.nom }}</span>
-          <span v-else class="fr-text-mention--grey">–</span>
+          <template v-if="d.referents.length">
+            <span class="alexi-tronque" :title="d.referents[0]!.nom">{{ d.referents[0]!.nom }}</span>
+            <span v-if="d.referents.length > 1" class="alexi-ligne2 fr-text--xs fr-text-mention--grey">+ {{ pluriel(d.referents.length - 1, 'autre référent') }}</span>
+          </template>
+          <span v-else class="fr-text-mention--grey">Aucun</span>
         </td>
-        <td><span :title="d.modifie">{{ dateCourte(d.modifie) }}</span></td>
         <td>
           <DsfrButton
             tertiary
