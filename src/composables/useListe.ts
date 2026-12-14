@@ -3,7 +3,7 @@
  * le tableau et l'aperçu (précédent / suivant parcourent la liste filtrée).
  */
 import { computed, reactive, ref } from 'vue'
-import { DOSSIERS, ETAPES, ETAPES_COURTES, MOTIF_IMPAYE, type Dossier } from '../data'
+import { DOSSIERS, ETAPES, ETAPES_COURTES, MOTIF_IMPAYE, type Dossier, type ProfilId } from '../data'
 
 export const recherche = ref('')
 
@@ -99,11 +99,20 @@ const correspond = (d: Dossier, groupe: GroupeId, valeurs: string[], ignorer?: G
 
 const normaliser = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
+/**
+ * Profil de démonstration (mis à jour par App.vue) : rôles à venir, chacun ne voit que ses dossiers.
+ * Travailleur social : les dossiers confiés à son organisme. Police : les dossiers au stade Réquisition CFP.
+ */
+export const profilListe = ref<ProfilId>('gestionnaire')
+const REQUISITION_CFP = 6
+
 /** Dossiers filtrés ; `ignorer` exclut un groupe (pour compter les résultats d'un brouillon) */
 export function filtrer(brouillon?: { groupe: GroupeId; valeurs: string[] }) {
   const q = normaliser(recherche.value.trim())
   return DOSSIERS.filter((d) => {
     if (!dansPerimetre(d, perimetre.value)) return false
+    if (profilListe.value === 'social' && !d.organismeAccompagnement) return false
+    if (profilListe.value === 'police' && indexEtape(d) !== REQUISITION_CFP) return false
     if (q) {
       // Comme en prod : numéro de dossier, occupants, bailleur, adresse, référents
       const l = d.locaux.find((x) => x.principal) ?? d.locaux[0]!

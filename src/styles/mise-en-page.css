@@ -311,3 +311,72 @@
     max-width: 24ch;
   }
 }
+
+/* ——— Onglet Procédure ——— */
+.alexi-choix-procedure {
+  max-width: 36rem;
+}
+/* Badges dans le titre de la procédure : alignés sur le texte */
+.alexi-badge-titre {
+  vertical-align: middle;
+}
+/* À traiter : une ligne par élément, action à droite */
+.alexi-a-traiter > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--dsaasfr-space-1w, 0.5rem) var(--dsaasfr-space-2w, 1rem);
+}
+.alexi-a-traiter > li > :first-child {
+  flex: 1 1 18rem;
+}
+.alexi-depot {
+  flex: 0 1 20rem;
+}
+/* Titre d'un stade dans l'accordéon : nom, date, badges */
+.alexi-titre-stade {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dsaasfr-space-1w, 0.5rem);
+}
+/* Données clés d'un stade : libellé au-dessus de la valeur, en grille */
+.alexi-donnees-stade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  column-gap: var(--dsaasfr-space-3w, 1.5rem);
+}
+.alexi-contribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dsaasfr-space-1w, 0.5rem) var(--dsaasfr-space-2w, 1rem);
+}
+/* Document PDF dans le panneau d'aperçu */
+.alexi-pdf {
+  display: block;
+  width: 100%;
+  height: 32rem;
+  border: 1px solid var(--border-default-grey);
+}
+.alexi-dl--colonne dd {
+  margin-left: 0;
+}
+/* Liste sans puces, éléments séparés par un filet */
+.alexi-liste-simple {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.alexi-liste-simple > li {
+  padding: var(--dsaasfr-space-2w, 1rem) 0;
+  border-bottom: 1px solid var(--border-default-grey);
+}
+.alexi-liste-simple > li:first-child {
+  padding-top: 0;
+}
+.alexi-liste-simple > li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}

@@ -26,7 +26,8 @@ export const ETAPES_COURTES = [
 /** Motif de procédure : les impayés de loyer ont leur propre page de liste */
 export const MOTIF_IMPAYE = 'Impayé de loyer'
 
-export type ProfilId = 'gestionnaire' | 'admin' | 'lecture'
+/** social et police : rôles à venir (proposition), pour montrer ce que chacun verrait */
+export type ProfilId = 'gestionnaire' | 'admin' | 'lecture' | 'social' | 'police'
 
 export interface Occupant {
   nom: string

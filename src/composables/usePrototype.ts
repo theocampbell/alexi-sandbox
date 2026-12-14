@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { DOSSIERS, ETAPES, trouverDossier, type ProfilId } from '../data'
 
-const PROFIL_IDS: ProfilId[] = ['gestionnaire', 'admin', 'lecture']
+const PROFIL_IDS: ProfilId[] = ['gestionnaire', 'admin', 'lecture', 'social', 'police']
 
 /**
  * Le dossier affiché vient du numéro dans l'URL (/dossiers/:num/…). Seul le profil reste un
@@ -29,8 +29,12 @@ export function usePrototype() {
     return e === null || e === undefined ? null : ETAPES[e]
   })
 
-  /** Le profil lecture seule n'a aucune action : les boutons sont retirés, pas désactivés */
-  const peutModifier = computed(() => profil.value !== 'lecture')
+  /**
+   * Seuls le gestionnaire et l'administrateur départemental modifient le dossier (DDETS et préfecture).
+   * Les autres profils n'ont aucune action sur le dossier : les boutons sont retirés, pas désactivés.
+   * Travailleur social et police (rôles à venir) déposent seulement leur contribution dans la procédure.
+   */
+  const peutModifier = computed(() => profil.value === 'gestionnaire' || profil.value === 'admin')
   const estAdmin = computed(() => profil.value === 'admin')
 
   /** Lien vers un onglet du dossier courant, en gardant ?profil */

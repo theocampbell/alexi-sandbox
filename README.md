@@ -16,7 +16,7 @@ Pages : `/` (accueil, liste des cas à tester), `/dossiers/impayes` et `/dossier
 
 **Un dossier par cas** : chaque cas à tester est un vrai dossier de la liste (son libellé s'affiche sous le numéro et sur l'accueil). Exemple : `/dossiers/2025-034-0983114/synthese` (procédure avancée).
 
-**Profil** : se change depuis le menu utilisateur (bas de la barre latérale), gardé dans l'URL : `?profil=gestionnaire|admin|lecture` (gestionnaire par défaut).
+**Profil** : se change depuis le menu utilisateur (bas de la barre latérale), gardé dans l'URL : `?profil=gestionnaire|admin|lecture|social|police` (gestionnaire par défaut). `social` (travailleur social) et `police` sont des **rôles à venir**, ajoutés pour montrer ce que chacun verrait : le travailleur social ne voit que les dossiers confiés à un organisme d'accompagnement, la police que les dossiers au stade Réquisition CFP, et seulement l'onglet Procédure.
 
 ## Publication
 
@@ -99,9 +99,30 @@ Ces différences avec l'application actuelle sont des choix de la refonte, pas d
 
 Le prototype réorganise **uniquement les informations qui existent déjà dans l'application**, pour pouvoir être remis tel quel aux développeurs. Les idées de nouvelles fonctionnalités ne sont pas dans les pages : elles sont listées ci-dessous.
 
+## Onglet Procédure
+
+Réorganisation de la page Procédure actuelle (10 tuiles de stades, « Vue d'ensemble » = liste des documents, une page par stade) :
+
+- **En haut** : numéro et motif, **origine** (« Créée automatiquement par le flux CNAF / du commissaire de justice (ADEC) le … » ou « Créée par … le … » au stade Prévention), actions du gestionnaire (« Générer un document à partir d'un modèle », « Clore la procédure »).
+- **À traiter** (selon le profil) : documents non vérifiés, toutes étapes confondues, avec « Vérifier » ; seuil de durée du signalement CAF atteint sans organisme d'accompagnement, avec « Désigner un organisme » ; pour le travailleur social et la police, la contribution qu'ils doivent déposer.
+- **Prochaines échéances** remontées des stades : audience (stade Assignation), date limite de décision sur le CFP (Réquisition), exécution prévue (Décision CFP).
+- **Stades** : un accordéon par stade franchi (nom, date, « Stade en cours », « n à vérifier »), le stade en cours ouvert ; stades non franchis et à venir en une ligne. Dans chaque stade : les données de l'application (libellé au-dessus de la valeur au lieu de deux colonnes éloignées), les documents, l'ajout de document.
+- **Documents** : nom d'usage en premier (« Acte de commandement de payer »), format, poids et nom de fichier reçu en second ; source et date ; état en badge (Non vérifié, Conforme, Non conforme) ; « Vérifier » / « Voir », « Télécharger », « Supprimer » (textes au lieu des icônes ✓ ✗).
+- **Commentaires** de la procédure, comme dans l'application.
+- Champs repris de l'application pour Signalement CAF, CDP, Assignation, Réquisition CFP et Décision CFP. Prévention, Décision judiciaire, CQL et Exécution n'ont que des documents dans le prototype : leurs champs sont à reprendre.
+
+**Propositions** (nouvelles fonctionnalités, marquées « Proposition » dans les pages) :
+
+- **Aperçu des documents dans Alexi** (panneau latéral DSaaSFR, lecteur PDF du navigateur) avec précédent / suivant, et la **vérification sur place** : « Conforme » ou « Non conforme » avec un motif obligatoire. Pour une pièce reçue par flux, un lien prépare le **courriel au commissaire de justice** (pas de flux retour pour l'instant). Les PDF de `public/documents/` sont fictifs.
+- **Contributions attendues** : chaque stade attend des pièces d'autres acteurs (DSF de l'organisme d'accompagnement au stade Assignation, enquête de police à la réquisition). Une contribution est *non reçue* ou *reçue* ; aujourd'hui un PDF, demain un formulaire saisi dans Alexi, sans changer la page.
+- **Clôture avec motif** : la procédure close est rouverte si un nouvel acte arrive. L'archivage automatique après X mois sans nouvel acte reste à définir.
+- **Rôles travailleur social et police** (voir Profil).
+
 ## Fonctionnalités à venir (retirées du prototype pour l'instant)
 
-- **Diagnostic social et financier** dans l'onglet Accompagnement : statut (demandé, réalisé), date et organisme qui l'a réalisé.
+- **Diagnostic social et financier** dans l'onglet Accompagnement : statut (demandé, réalisé), date et organisme qui l'a réalisé (voir aussi les contributions attendues de l'onglet Procédure).
+- **Historique de la procédure** : qui a fait quoi et quand (vérifications, dépôts, courriers).
+- **Modèles de courrier** : l'administrateur départemental crée les modèles, le gestionnaire génère un .docx avec les informations du dossier ; à relier aux stades (quel courrier à quel stade).
 - **Dispositifs mobilisés** dans l'onglet Accompagnement : FSL, plan d'apurement, ASLL…, avec statut (demandé, accordé, en cours, refusé, terminé), date, précisions et porteur, et un bouton « Ajouter un dispositif ».
 - **Avis de la commission** : une colonne dans le tableau des passages en commission.
 - **Étude de commissaires de justice** : un dossier peut avoir plusieurs commissaires de justice. À terme, la Synthèse affichera l'étude (pas chaque commissaire). Pour l'instant, le prototype n'en gère qu'un, plus le responsable du dossier à l'étude.

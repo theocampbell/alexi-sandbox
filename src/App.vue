@@ -3,25 +3,31 @@
  * Coque DSaaSFR : barre latérale (navigation, menu utilisateur), fil d'Ariane, barre d'outils
  * de la liste, aperçu d'un dossier depuis la liste. Le contenu de chaque page vient du routeur.
  */
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePreviewQuery, type DsaasfrSidebarItem, type DsaasfrUserMenuItem } from '@dsaasfr/vue'
 import { OPTIONS_PROFIL, trouverDossier, type ProfilId } from './data'
 import { usePrototype } from './composables/usePrototype'
-import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal } from './composables/useListe'
+import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal, profilListe } from './composables/useListe'
 import FiltreGroupe from './components/FiltreGroupe.vue'
 import DossierApercu from './components/DossierApercu.vue'
+import DocumentApercu from './components/DocumentApercu.vue'
+import { documentsDuDossier } from './data/procedures'
 
 
 const route = useRoute()
 const router = useRouter()
-const { profil } = usePrototype()
+const { profil, peutModifier } = usePrototype()
+// La liste ne montre à chaque profil que ses dossiers (rôles à venir)
+watch(profil, (p) => (profilListe.value = p), { immediate: true })
 
 // Menu utilisateur : le profil de démonstration se change ici (remplace la barre du prototype)
 const descriptions: Record<ProfilId, string> = {
   gestionnaire: 'Gestionnaire · DDETS de l’Hérault',
   admin: 'Administrateur · DDETS de l’Hérault',
   lecture: 'Partenaire · lecture seule',
+  social: 'Travailleur social · organisme d’accompagnement',
+  police: 'Police · commissariat de Béziers',
 }
 const menuUtilisateur = computed<DsaasfrUserMenuItem[]>(() => [
   ...OPTIONS_PROFIL.map((o) => ({
@@ -71,6 +77,15 @@ const position = computed(() => dossiersFiltres.value.findIndex((d) => d.ref ===
 function parcourir(pas: number) {
   const suivant = dossiersFiltres.value[position.value + pas]
   if (suivant) apercu.open(suivant.ref, { replace: true })
+}
+
+// Aperçu d'un document de procédure (pages dossier), précédent / suivant parmi les documents du dossier
+const documents = computed(() => (dossierCourant.value ? documentsDuDossier(dossierCourant.value) : []))
+const documentApercu = computed(() => documents.value.find((d) => d.id === apercu.item.value))
+const positionDoc = computed(() => documents.value.findIndex((d) => d.id === apercu.item.value))
+function parcourirDocuments(pas: number) {
+  const suivant = documents.value[positionDoc.value + pas]
+  if (suivant) apercu.open(suivant.id, { replace: true })
 }
 </script>
 
@@ -126,6 +141,20 @@ function parcourir(pas: number) {
           </RouterLink>
         </template>
         <DossierApercu :dossier="dossierApercu" />
+      </DsaasfrPreviewPanel>
+    </template>
+    <template v-else-if="documentApercu && dossierCourant" #preview>
+      <DsaasfrPreviewPanel
+        :title="documentApercu.libelle"
+        :description="`Dossier ${dossierCourant.ref}`"
+        :has-previous="positionDoc > 0"
+        :has-next="positionDoc > -1 && positionDoc < documents.length - 1"
+        previous-label="Document précédent"
+        next-label="Document suivant"
+        @previous="parcourirDocuments(-1)"
+        @next="parcourirDocuments(1)"
+      >
+        <DocumentApercu :document="documentApercu" :dossier="dossierCourant" :peut-verifier="peutModifier" />
       </DsaasfrPreviewPanel>
     </template>
   </DsaasfrAppShell>

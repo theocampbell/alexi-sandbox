@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { usePrototype } from '../composables/usePrototype'
 
-const { dossier, procedureEnCours, etapeEnCours, peutModifier } = usePrototype()
+const { dossier, procedureEnCours, etapeEnCours, peutModifier, profil } = usePrototype()
 
 const principal = computed(() => dossier.value.locaux.find((l) => l.principal) ?? dossier.value.locaux[0])
 
@@ -36,11 +36,13 @@ const nbAutresLocaux = computed(() => dossier.value.locaux.length - 1)
           </template>
         </p>
       </div>
-      <!-- Actions du dossier, sur tous les onglets. Le téléchargement n'est pas une édition : visible pour tous les profils. -->
+      <!-- Actions du dossier, sur tous les onglets. Le téléchargement n'est pas une édition : visible pour tous les profils,
+           sauf la police (rôle à venir), qui ne voit que la procédure -->
       <div class="alexi-entete-actions">
         <DsfrButton v-if="peutModifier" secondary icon="fr-icon-calendar-line" label="Inscrire en commission" />
         <!-- Simple lien de téléchargement (sans format ni poids, à la demande) -->
         <a
+          v-if="profil !== 'police'"
           class="fr-link fr-icon-download-line fr-link--icon-right"
           href="#"
           :download="`fiche-synthese-${dossier.ref}.docx`"

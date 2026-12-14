@@ -30,6 +30,8 @@ export const OPTIONS_PROFIL: { value: ProfilId; text: string }[] = [
   { value: 'gestionnaire', text: 'Gestionnaire DDETS' },
   { value: 'admin', text: 'Administrateur' },
   { value: 'lecture', text: 'Lecture seule (partenaire)' },
+  { value: 'social', text: 'Travailleur social (rôle à venir)' },
+  { value: 'police', text: 'Police (rôle à venir)' },
 ]
 
 export const DOSSIER_PAR_DEFAUT = complet.ref
