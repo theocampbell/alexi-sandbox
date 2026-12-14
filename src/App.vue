@@ -3,10 +3,10 @@
  * Coque DSaaSFR : barre latérale (navigation, menu utilisateur), fil d'Ariane, barre d'outils
  * de la liste, aperçu d'un dossier depuis la liste. Le contenu de chaque page vient du routeur.
  */
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePreviewQuery, type DsaasfrSidebarItem, type DsaasfrUserMenuItem } from '@dsaasfr/vue'
-import { OPTIONS_PROFIL, trouverDossier, type ProfilId } from './data'
+import { ETAPES, OPTIONS_PROFIL, trouverDossier, type ProfilId } from './data'
 import { usePrototype } from './composables/usePrototype'
 import { communeDe, dansPerimetre, dossiersFiltres, GROUPES, occupantPrincipal, profilListe } from './composables/useListe'
 import FiltreGroupe from './components/FiltreGroupe.vue'
@@ -83,6 +83,8 @@ function parcourir(pas: number) {
 const documents = computed(() => (dossierCourant.value ? documentsDuDossier(dossierCourant.value) : []))
 const documentApercu = computed(() => documents.value.find((d) => d.id === apercu.item.value))
 const positionDoc = computed(() => documents.value.findIndex((d) => d.id === apercu.item.value))
+// Le lecteur peut s'élargir (la page garde au moins sa colonne principale)
+const documentLarge = ref(false)
 function parcourirDocuments(pas: number) {
   const suivant = documents.value[positionDoc.value + pas]
   if (suivant) apercu.open(suivant.id, { replace: true })
@@ -90,7 +92,13 @@ function parcourirDocuments(pas: number) {
 </script>
 
 <template>
-  <DsaasfrAppShell v-model:preview-open="apercu.isOpen.value" preview-mode="overlay">
+  <!-- Aperçu d'un dossier (liste) : flottant. Aperçu d'un document (procédure) : à côté de la page, qui reste
+       utilisable et défile pendant qu'on lit le PDF -->
+  <DsaasfrAppShell
+    v-model:preview-open="apercu.isOpen.value"
+    :preview-mode="documentApercu ? 'push' : 'overlay'"
+    :preview-size="documentApercu && documentLarge ? 'lg' : undefined"
+  >
     <template #sidebar>
       <DsaasfrSidebar
         service-title="Alexi"
@@ -146,7 +154,7 @@ function parcourirDocuments(pas: number) {
     <template v-else-if="documentApercu && dossierCourant" #preview>
       <DsaasfrPreviewPanel
         :title="documentApercu.libelle"
-        :description="`Dossier ${dossierCourant.ref}`"
+        :description="`${ETAPES[documentApercu.etape]} · ${documentApercu.source}, le ${documentApercu.recuLe}`"
         :has-previous="positionDoc > 0"
         :has-next="positionDoc > -1 && positionDoc < documents.length - 1"
         previous-label="Document précédent"
@@ -154,6 +162,15 @@ function parcourirDocuments(pas: number) {
         @previous="parcourirDocuments(-1)"
         @next="parcourirDocuments(1)"
       >
+        <template #actions>
+          <DsfrButton
+            tertiary
+            size="sm"
+            icon="fr-icon-expand-left-right-line"
+            :label="documentLarge ? 'Réduire le lecteur' : 'Agrandir le lecteur'"
+            @click="documentLarge = !documentLarge"
+          />
+        </template>
         <DocumentApercu :document="documentApercu" :dossier="dossierCourant" :peut-verifier="peutModifier" />
       </DsaasfrPreviewPanel>
     </template>

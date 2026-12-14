@@ -354,10 +354,18 @@
   gap: var(--dsaasfr-space-1w, 0.5rem) var(--dsaasfr-space-2w, 1rem);
 }
 /* Document PDF dans le panneau d'aperçu */
+.alexi-lecteur__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dsaasfr-space-1w, 0.5rem);
+  margin-bottom: var(--dsaasfr-space-2w, 1rem);
+}
 .alexi-pdf {
   display: block;
   width: 100%;
-  height: 32rem;
+  /* Toute la hauteur restante du panneau (en-tête du panneau et barre de vérification déduits) */
+  height: max(24rem, calc(100dvh - 20rem));
   border: 1px solid var(--border-default-grey);
 }
 .alexi-dl--colonne dd {

@@ -113,7 +113,7 @@ Réorganisation de la page Procédure actuelle (10 tuiles de stades, « Vue d'en
 
 **Propositions** (nouvelles fonctionnalités, marquées « Proposition » dans les pages) :
 
-- **Aperçu des documents dans Alexi** (panneau latéral DSaaSFR, lecteur PDF du navigateur) avec précédent / suivant, et la **vérification sur place** : « Conforme » ou « Non conforme » avec un motif obligatoire. Pour une pièce reçue par flux, un lien prépare le **courriel au commissaire de justice** (pas de flux retour pour l'instant). Les PDF de `public/documents/` sont fictifs.
+- **Aperçu des documents dans Alexi** (panneau latéral DSaaSFR en mode **push** : le panneau se range à côté de la page au lieu de la recouvrir, la procédure reste lisible et défile à gauche pendant que le PDF, même de plusieurs pages, défile dans son lecteur à droite, en pleine hauteur). Bouton « Agrandir le lecteur » (panneau large, environ la moitié de l'écran), précédent / suivant, et la **vérification sur place** : « Conforme » ou « Non conforme » avec un motif obligatoire. Pour une pièce reçue par flux, un lien prépare le **courriel au commissaire de justice** (pas de flux retour pour l'instant). Les PDF de `public/documents/` sont fictifs.
 - **Contributions attendues** : chaque stade attend des pièces d'autres acteurs (DSF de l'organisme d'accompagnement au stade Assignation, enquête de police à la réquisition). Une contribution est *non reçue* ou *reçue* ; aujourd'hui un PDF, demain un formulaire saisi dans Alexi, sans changer la page.
 - **Clôture avec motif** : la procédure close est rouverte si un nouvel acte arrive. L'archivage automatique après X mois sans nouvel acte reste à définir.
 - **Rôles travailleur social et police** (voir Profil).
