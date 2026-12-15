@@ -320,19 +320,80 @@
 .alexi-badge-titre {
   vertical-align: middle;
 }
-/* À traiter : une ligne par élément, action à droite */
-.alexi-a-traiter > li {
+/* Stades : ligne d'étapes verticale. Un repère par stade, relié au suivant par un filet (bleu
+   entre les stades franchis). L'accordéon ou la ligne du stade est à droite du repère. */
+.alexi-etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.alexi-etape {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: var(--dsaasfr-space-2w, 1rem);
+  padding: 0;
+}
+.alexi-etape::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(0.75rem - 1px);
+  border-left: 2px solid var(--border-default-grey);
+}
+.alexi-etape:first-child::before {
+  top: 1.5rem;
+}
+.alexi-etape:last-child::before {
+  bottom: auto;
+  height: 1.5rem;
+}
+.alexi-etape--franchie::before {
+  border-left-color: var(--border-action-high-blue-france);
+}
+.alexi-etape > :not(.alexi-etape__repere) {
+  grid-column: 2;
+  grid-row: 1;
+}
+.alexi-etape__repere {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: var(--dsaasfr-space-3v, 0.75rem);
+  border: 2px solid var(--border-default-grey);
+  border-radius: 50%;
+  background-color: var(--background-default-grey);
+}
+.alexi-etape--franchie .alexi-etape__repere {
+  border-color: var(--border-action-high-blue-france);
+  background-color: var(--background-action-high-blue-france);
+  color: var(--text-inverted-blue-france);
+}
+.alexi-etape--en-cours .alexi-etape__repere {
+  border-color: var(--border-action-high-blue-france);
+  background-color: var(--background-action-high-blue-france);
+  box-shadow: inset 0 0 0 0.25rem var(--background-default-grey);
+}
+.alexi-etape--non-franchie .alexi-etape__repere {
+  border-style: dashed;
+}
+/* Stade non franchi ou à venir : même hauteur et même filet qu'un titre d'accordéon, sans bouton */
+.alexi-etape__ligne {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
   gap: var(--dsaasfr-space-1w, 0.5rem) var(--dsaasfr-space-2w, 1rem);
+  padding: var(--dsaasfr-space-3v, 0.75rem) var(--dsaasfr-space-2w, 1rem);
+  box-shadow: inset 0 1px 0 0 var(--border-default-grey);
 }
-.alexi-a-traiter > li > :first-child {
-  flex: 1 1 18rem;
-}
-.alexi-depot {
-  flex: 0 1 20rem;
+.alexi-etape:last-child .alexi-etape__ligne {
+  box-shadow: inset 0 1px 0 0 var(--border-default-grey), inset 0 -1px 0 0 var(--border-default-grey);
 }
 /* Titre d'un stade dans l'accordéon : nom, date, badges */
 .alexi-titre-stade {
@@ -347,29 +408,13 @@
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   column-gap: var(--dsaasfr-space-3w, 1.5rem);
 }
-.alexi-contribution {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--dsaasfr-space-1w, 0.5rem) var(--dsaasfr-space-2w, 1rem);
-}
 /* Document PDF dans le panneau d'aperçu */
-.alexi-lecteur__barre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--dsaasfr-space-1w, 0.5rem);
-  margin-bottom: var(--dsaasfr-space-2w, 1rem);
-}
 .alexi-pdf {
   display: block;
   width: 100%;
-  /* Toute la hauteur restante du panneau (en-tête du panneau et barre de vérification déduits) */
-  height: max(24rem, calc(100dvh - 20rem));
+  /* Toute la hauteur restante du panneau (en-tête du panneau déduit) */
+  height: max(24rem, calc(100dvh - 16rem));
   border: 1px solid var(--border-default-grey);
-}
-.alexi-dl--colonne dd {
-  margin-left: 0;
 }
 /* Liste sans puces, éléments séparés par un filet */
 .alexi-liste-simple {

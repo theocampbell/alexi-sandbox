@@ -1,6 +1,5 @@
 /**
- * Détail d'une procédure : ses étapes (stades), leurs données clés, leurs documents et les
- * contributions attendues. Généré de façon déterministe à partir du dossier, pour que chaque cas
+ * Détail d'une procédure : ses étapes (stades), leurs données clés et leurs documents. Généré de façon déterministe à partir du dossier, pour que chaque cas
  * de démonstration ait une procédure cohérente (dates croissantes, montants liés à la dette).
  *
  * Champs repris de l'application actuelle : Signalement CAF, CDP, Assignation, Réquisition CFP,
@@ -8,8 +7,6 @@
  * des documents dans le prototype : leurs champs sont à reprendre de l'application.
  */
 import { ETAPES, type Dossier, type Procedure } from './types'
-
-export type EtatDocument = 'non-verifie' | 'conforme' | 'non-conforme'
 
 export interface DocumentProcedure {
   id: string
@@ -23,24 +20,11 @@ export interface DocumentProcedure {
   type: string
   /** « Reçu via le flux ADEC » ou « Ajouté par Prénom NOM » */
   source: string
-  /** Un document reçu par flux peut être signalé non conforme au commissaire de justice */
-  viaFlux: boolean
   recuLe: string
-  etat: EtatDocument
   /** Index du stade lié */
   etape: number
   /** Fichier de démonstration affiché dans l'aperçu */
   apercu: string
-}
-
-/** Contribution attendue d'un acteur : PDF aujourd'hui, formulaire saisi demain */
-export interface Contribution {
-  id: string
-  libelle: string
-  acteur: string
-  /** Profil qui peut la déposer */
-  profil: 'social' | 'police'
-  recue: DocumentProcedure | null
 }
 
 export type StatutEtape = 'franchie' | 'en-cours' | 'non-franchie' | 'a-venir'
@@ -56,7 +40,6 @@ export interface EtapeProcedure {
   /** Alerte affichée sous les données (seuil de durée du signalement CAF) */
   alerte: string | null
   documents: DocumentProcedure[]
-  attendues: Contribution[]
 }
 
 export interface Commentaire {
@@ -72,8 +55,6 @@ export interface DetailProcedure {
   etapes: EtapeProcedure[]
   /** Échéances à venir : [libellé, valeur] */
   echeances: [string, string][]
-  /** Seuil de durée atteint sans organisme d'accompagnement : à traiter */
-  seuilSansOrganisme: string | null
   commentaires: Commentaire[]
 }
 
@@ -151,7 +132,7 @@ export function detailProcedure(d: Dossier, p: Procedure, numero: number): Detai
   const detteA = (e: number) => Math.round(dette * (0.6 + 0.4 * (franchis.indexOf(e) + 1) / Math.max(1, franchis.length)) * 100) / 100
 
   let n = 0
-  const doc = (e: number, libelle: string, type: string, flux: boolean, etat: EtatDocument): DocumentProcedure => {
+  const doc = (e: number, libelle: string, type: string, flux: boolean): DocumentProcedure => {
     const date = dateDe.get(e) ?? debut
     n++
     return {
@@ -162,9 +143,7 @@ export function detailProcedure(d: Dossier, p: Procedure, numero: number): Detai
       taille: `${(0.3 + ((g * (n + 2)) % 280) / 100).toFixed(2).replace('.', ',')} Mo`,
       type,
       source: flux ? 'Reçu via le flux ADEC' : 'Ajouté par Julie NAVARRO',
-      viaFlux: flux,
       recuLe: `${dateLongue(plus(date, flux ? 1 : 0))} à ${9 + ((g + n) % 8)}h${String((g * n) % 60).padStart(2, '0')}`,
-      etat,
       etape: e,
       apercu: type === 'Acte' ? 'documents/acte-fictif.pdf' : 'documents/courrier-fictif.pdf',
     }
@@ -177,7 +156,7 @@ export function detailProcedure(d: Dossier, p: Procedure, numero: number): Detai
         : index === enCours ? 'en-cours'
           : date ? 'franchie'
             : index < enCours ? 'non-franchie' : 'a-venir'
-    const e: EtapeProcedure = { index, nom, statut, date: date ? dateCourte(date) : null, donnees: [], alerte: null, documents: [], attendues: [] }
+    const e: EtapeProcedure = { index, nom, statut, date: date ? dateCourte(date) : null, donnees: [], alerte: null, documents: [] }
     if (!date) return e
 
     // Données clés, avec les libellés de l'application
@@ -219,29 +198,9 @@ export function detailProcedure(d: Dossier, p: Procedure, numero: number): Detai
     // Documents : celui du stade en cours, reçu par flux, reste à vérifier
     const acte = ACTES[index]
     if (acte && (index !== PREVENTION || !auto)) {
-      e.documents.push(doc(index, acte.libelle, acte.type, acte.flux, acte.flux && statut === 'en-cours' ? 'non-verifie' : 'conforme'))
+      e.documents.push(doc(index, acte.libelle, acte.type, acte.flux))
     }
 
-    // Contributions attendues (proposition) : DSF avant l'audience, enquête de police à la réquisition
-    if (index === ASSIGNATION) {
-      const recue = g % 3 === 1 && statut !== 'en-cours'
-      e.attendues.push({
-        id: `${d.ref}-p${numero}-dsf`,
-        libelle: 'Diagnostic social et financier (DSF)',
-        acteur: d.organismeAccompagnement?.nom ?? 'Organisme d’accompagnement (non désigné)',
-        profil: 'social',
-        recue: recue ? doc(index, 'Diagnostic social et financier (DSF)', 'DSF', false, 'conforme') : null,
-      })
-    }
-    if (index === REQUISITION && g % 2) {
-      e.attendues.push({
-        id: `${d.ref}-p${numero}-police`,
-        libelle: 'Enquête de police',
-        acteur: 'Commissariat de police de Béziers',
-        profil: 'police',
-        recue: statut !== 'en-cours' ? doc(index, 'Rapport d’enquête de police', 'Enquête', false, 'conforme') : null,
-      })
-    }
     return e
   })
 
@@ -256,22 +215,16 @@ export function detailProcedure(d: Dossier, p: Procedure, numero: number): Detai
   const decision = dateDe.get(DECISION_CFP)
   if (decision && plus(decision, 45) > AUJOURDHUI) echeances.push(['Exécution du CFP prévue', `le ${dateCourte(plus(decision, 45))}`])
 
-  const signalement = etapes[SIGNALEMENT]!
-  const seuilSansOrganisme = signalement.alerte && !d.organismeAccompagnement ? signalement.alerte : null
-
   const commentaires: Commentaire[] =
     g % 3 === 0 && franchis.length > 1
       ? [{ texte: 'Locataire joint par téléphone : un échéancier est en discussion avec le bailleur.', publie: `le ${dateLongue(plus(dateDe.get(franchis[1]!)!, 3))} à 14h20`, auteur: 'Julie NAVARRO' }]
       : []
 
-  return { numero, origine, etapes, echeances, seuilSansOrganisme, commentaires }
+  return { numero, origine, etapes, echeances, commentaires }
 }
 
 /** Toutes les procédures du dossier, détaillées (numérotées dans l'ordre du dossier) */
 export const proceduresDetaillees = (d: Dossier) => d.procedures.map((p, i) => detailProcedure(d, p, i + 1))
 
-/** Tous les documents du dossier (stades et contributions reçues), pour l'aperçu */
-export const documentsDuDossier = (d: Dossier) =>
-  proceduresDetaillees(d).flatMap((p) =>
-    p.etapes.flatMap((e) => [...e.documents, ...e.attendues.flatMap((c) => (c.recue ? [c.recue] : []))]),
-  )
+/** Tous les documents du dossier, pour l'aperçu (précédent / suivant) */
+export const documentsDuDossier = (d: Dossier) => proceduresDetaillees(d).flatMap((p) => p.etapes.flatMap((e) => e.documents))

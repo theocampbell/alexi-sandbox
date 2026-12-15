@@ -103,24 +103,23 @@ Le prototype réorganise **uniquement les informations qui existent déjà dans 
 
 Réorganisation de la page Procédure actuelle (10 tuiles de stades, « Vue d'ensemble » = liste des documents, une page par stade) :
 
-- **En haut** : numéro et motif, **origine** (« Créée automatiquement par le flux CNAF / du commissaire de justice (ADEC) le … » ou « Créée par … le … » au stade Prévention), actions du gestionnaire (« Générer un document à partir d'un modèle », « Clore la procédure »).
-- **À traiter** (selon le profil) : documents non vérifiés, toutes étapes confondues, avec « Vérifier » ; seuil de durée du signalement CAF atteint sans organisme d'accompagnement, avec « Désigner un organisme » ; pour le travailleur social et la police, la contribution qu'ils doivent déposer.
+- **En haut** : numéro et motif, **origine** (« Créée automatiquement par le flux CNAF / du commissaire de justice (ADEC) le … » ou « Créée par … le … » au stade Prévention).
 - **Prochaines échéances** remontées des stades : audience (stade Assignation), date limite de décision sur le CFP (Réquisition), exécution prévue (Décision CFP).
-- **Stades** : un accordéon par stade franchi (nom, date, « Stade en cours », « n à vérifier »), le stade en cours ouvert ; stades non franchis et à venir en une ligne. Dans chaque stade : les données de l'application (libellé au-dessus de la valeur au lieu de deux colonnes éloignées), les documents, l'ajout de document.
-- **Documents** : nom d'usage en premier (« Acte de commandement de payer »), format, poids et nom de fichier reçu en second ; source et date ; état en badge (Non vérifié, Conforme, Non conforme) ; « Vérifier » / « Voir », « Télécharger », « Supprimer » (textes au lieu des icônes ✓ ✗).
+- **Stades sur une ligne d'étapes verticale** : les 9 stades toujours affichés, dans l'ordre de la procédure, pour situer le dossier. Un repère par stade, relié au suivant : coche bleue (franchi), cercle plein (en cours), cercle pointillé (non franchi : par exemple Signalement CAF sans CAF), cercle vide (à venir) ; filet bleu entre les stades franchis. Les stades franchis et le stade en cours sont des **accordéons DSFR** (nom, date, « Stade en cours », le stade en cours ouvert) ; les stades non franchis et à venir sont de **simples lignes, sans bouton**, avec « Non franchi » ou « À venir ». Le statut est aussi écrit pour les lecteurs d'écran (repère décoratif). Écart au DSFR : le DSFR n'a pas d'indicateur d'étapes vertical, la ligne d'étapes est faite avec les couleurs et l'espacement DSFR. Dans chaque stade : les données de l'application (libellé au-dessus de la valeur au lieu de deux colonnes éloignées), les documents, l'ajout de document.
+- **Documents** : nom d'usage en premier (« Acte de commandement de payer »), format, poids et nom de fichier reçu en second ; source et date ; « Voir », « Télécharger », « Supprimer ».
 - **Commentaires** de la procédure, comme dans l'application.
 - Champs repris de l'application pour Signalement CAF, CDP, Assignation, Réquisition CFP et Décision CFP. Prévention, Décision judiciaire, CQL et Exécution n'ont que des documents dans le prototype : leurs champs sont à reprendre.
 
-**Propositions** (nouvelles fonctionnalités, marquées « Proposition » dans les pages) :
-
-- **Aperçu des documents dans Alexi** (panneau latéral DSaaSFR en mode **push** : le panneau se range à côté de la page au lieu de la recouvrir, la procédure reste lisible et défile à gauche pendant que le PDF, même de plusieurs pages, défile dans son lecteur à droite, en pleine hauteur). Bouton « Agrandir le lecteur » (panneau large, environ la moitié de l'écran), précédent / suivant, et la **vérification sur place** : « Conforme » ou « Non conforme » avec un motif obligatoire. Pour une pièce reçue par flux, un lien prépare le **courriel au commissaire de justice** (pas de flux retour pour l'instant). Les PDF de `public/documents/` sont fictifs.
-- **Contributions attendues** : chaque stade attend des pièces d'autres acteurs (DSF de l'organisme d'accompagnement au stade Assignation, enquête de police à la réquisition). Une contribution est *non reçue* ou *reçue* ; aujourd'hui un PDF, demain un formulaire saisi dans Alexi, sans changer la page.
-- **Clôture avec motif** : la procédure close est rouverte si un nouvel acte arrive. L'archivage automatique après X mois sans nouvel acte reste à définir.
-- **Rôles travailleur social et police** (voir Profil).
+**Proposition** : **aperçu des documents dans Alexi** (panneau latéral DSaaSFR en mode **push** : le panneau se range à côté de la page au lieu de la recouvrir, la procédure reste lisible et défile à gauche pendant que le PDF, même de plusieurs pages, défile dans son lecteur à droite, en pleine hauteur). Bouton « Agrandir le lecteur » (panneau large, environ la moitié de l'écran), précédent / suivant. Les PDF de `public/documents/` sont fictifs.
 
 ## Fonctionnalités à venir (retirées du prototype pour l'instant)
 
-- **Diagnostic social et financier** dans l'onglet Accompagnement : statut (demandé, réalisé), date et organisme qui l'a réalisé (voir aussi les contributions attendues de l'onglet Procédure).
+- **Diagnostic social et financier** dans l'onglet Accompagnement : statut (demandé, réalisé), date et organisme qui l'a réalisé (voir aussi les contributions attendues, plus bas).
+- **Actions sur la procédure** (à étudier avant de les construire ; essayées dans une version précédente du prototype) :
+  - **Vérification des documents** reçus par flux : conforme, ou non conforme avec un motif, et courriel prérempli au commissaire de justice ; un bloc « À traiter » qui rassemble les documents à vérifier.
+  - **Seuil de durée atteint** sans organisme d'accompagnement : proposer de désigner un organisme.
+  - **Contributions attendues** d'autres acteurs : DSF de l'organisme d'accompagnement (Assignation), enquête de police (Réquisition) ; un PDF aujourd'hui, une saisie dans Alexi demain.
+  - **Clôture avec motif** ; réouverture si un nouvel acte arrive ; archivage automatique après X mois sans nouvel acte (X à définir).
 - **Historique de la procédure** : qui a fait quoi et quand (vérifications, dépôts, courriers).
 - **Modèles de courrier** : l'administrateur départemental crée les modèles, le gestionnaire génère un .docx avec les informations du dossier ; à relier aux stades (quel courrier à quel stade).
 - **Dispositifs mobilisés** dans l'onglet Accompagnement : FSL, plan d'apurement, ASLL…, avec statut (demandé, accordé, en cours, refusé, terminé), date, précisions et porteur, et un bouton « Ajouter un dispositif ».

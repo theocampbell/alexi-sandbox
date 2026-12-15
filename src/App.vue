@@ -17,7 +17,7 @@ import { documentsDuDossier } from './data/procedures'
 
 const route = useRoute()
 const router = useRouter()
-const { profil, peutModifier } = usePrototype()
+const { profil } = usePrototype()
 // La liste ne montre à chaque profil que ses dossiers (rôles à venir)
 watch(profil, (p) => (profilListe.value = p), { immediate: true })
 
@@ -171,7 +171,7 @@ function parcourirDocuments(pas: number) {
             @click="documentLarge = !documentLarge"
           />
         </template>
-        <DocumentApercu :document="documentApercu" :dossier="dossierCourant" :peut-verifier="peutModifier" />
+        <DocumentApercu :document="documentApercu" />
       </DsaasfrPreviewPanel>
     </template>
   </DsaasfrAppShell>
